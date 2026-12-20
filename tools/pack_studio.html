@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MeowStudy Pack Studio / 小猫学堂可视化题库编辑器</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Microsoft YaHei", Arial, sans-serif; margin: 0; background: #f5f5f5; color: #111; }
+    .wrap { max-width: 960px; margin: 24px auto; padding: 0 16px; }
+    .card { background: #fff; border: 2px solid #111; border-radius: 12px; padding: 18px 20px; margin-bottom: 16px; box-shadow: 4px 4px 0 #111; }
+    h1 { margin: 0 0 6px 0; font-size: 24px; }
+    .sub { color: #555; font-size: 14px; margin: 0 0 14px 0; }
+    .row { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 10px; }
+    .field { flex: 1; min-width: 180px; }
+    label { display: block; font-size: 13px; font-weight: bold; margin-bottom: 4px; }
+    input, select, textarea { width: 100%; padding: 8px 10px; border: 2px solid #111; border-radius: 8px; font-size: 14px; font-family: inherit; }
+    textarea { min-height: 110px; font-family: Consolas, monospace; }
+    button { padding: 9px 16px; border: 2px solid #111; border-radius: 8px; background: #fff; color: #111; font-weight: bold; cursor: pointer; font-size: 14px; }
+    button.primary { background: #111; color: #fff; }
+    button:hover { opacity: 0.88; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
+    th, td { border: 1.5px solid #111; padding: 8px; text-align: left; }
+    th { background: #eee; }
+    .tip { background: #f8f8f8; border-left: 4px solid #111; padding: 10px 12px; font-size: 13px; line-height: 1.5; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>MeowStudy Pack Studio / 小猫学堂可视化题库制作器</h1>
+      <p class="sub">Zero-code offline builder for Kindle E-Ink question packs. Export as <code>user_custom.js</code> and drop into <code>apps/com.kids.meowstudy/packs/</code>!</p>
+
+      <div class="row">
+        <div class="field">
+          <label>Pack ID / 题库包 ID (英文数字下划线)</label>
+          <input id="packId" value="user_custom_pack" />
+        </div>
+        <div class="field">
+          <label>Pack Type / 题库类型</label>
+          <select id="packType" onchange="renderPlaceholder()">
+            <option value="custom_qa">Custom 4-Choice Q&amp;A (通用四选一：古诗/科学/外语)</option>
+            <option value="mandarin_en">Mandarin for Kids (双语汉语：汉字+拼音+英文)</option>
+            <option value="word">Vocabulary Pack (英语/外语词汇包)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="field">
+          <label>Chinese Title / 中文标题</label>
+          <input id="titleZh" value="家长自定义练习包" />
+        </div>
+        <div class="field">
+          <label>English Title / 英文标题</label>
+          <input id="titleEn" value="My Custom Study Pack" />
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <label id="csvLabel">Paste CSV lines (one item per line) / 粘贴或编辑题目列表（每行一题，英文逗号分隔）：</label>
+      <textarea id="csvInput"></textarea>
+      <div style="margin-top: 10px; display: flex; gap: 10px; flex-wrap: wrap;">
+        <button onclick="parseAndPreview()">1. Preview / 预览校验</button>
+        <button class="primary" onclick="downloadJS('user_custom.js')">2. Export user_custom.js (一键覆盖即插即用)</button>
+        <button onclick="downloadJS()">Export &lt;packId&gt;.js</button>
+      </div>
+      <div class="tip">
+        <b>如何装进 Kindle：</b>点击「Export user_custom.js」下载文件，通过 USB 直接覆盖 Kindle 里的
+        <code>apps/com.kids.meowstudy/packs/user_custom.js</code>，重新打开小猫学堂即可自动加载！无需修改任何代码。
+      </div>
+      <div id="previewArea"></div>
+    </div>
+  </div>
+
+  <script>
+    var SAMPLES = {
+      custom_qa: [
+        "level,prompt,mainText,answer,wrong1,wrong2,wrong3,tip",
+        "1,白日依山尽的下一句是？,白日依山尽,黄河入海流,欲穷千里目,更上一层楼,春风吹又生,王之涣《登鹳雀楼》：白日依山尽，黄河入海流。",
+        "1,What color do red and yellow make?,Red + Yellow,Orange,Green,Purple,Blue,Mixing red and yellow creates orange!",
+        "2,How many days are in a week?,Days in a week,7,5,6,10,Monday through Sunday make 7 days!"
+      ].join("\n"),
+      mandarin_en: [
+        "level,hanzi,pinyin,en,wrongPy1,wrongPy2,wrongPy3,tipZh,tipEn",
+        "1,熊猫,xióng māo,Panda,xóng māo,qióng māo,xióng máo,熊+猫=大熊猫！,Giant Panda in Chinese is xióng māo!",
+        "1,谢谢,xiè xie,Thank you,jiè xie,xīe xie,xiě xie,礼貌说谢谢！,Say xiè xie to say thank you!"
+      ].join("\n"),
+      word: [
+        "level,word,cn,cat,blankIdx,tip",
+        "1,tiger,老虎,动物,0,T-I-G-E-R tiger!",
+        "1,grape,葡萄,食物,0,G-R-A-P-E grape!"
+      ].join("\n")
+    };
+
+    function renderPlaceholder() {
+      var type = document.getElementById("packType").value;
+      document.getElementById("csvInput").value = SAMPLES[type] || SAMPLES.custom_qa;
+      parseAndPreview();
+    }
+
+    function parseCSVLines(text) {
+      var lines = text.split(/\r?\n/);
+      var rows = [];
+      for (var i = 0; i < lines.length; i++) {
+        var ln = lines[i].trim();
+        if (!ln) continue;
+        rows.push(ln.split(",").map(function (s) { return s.trim(); }));
+      }
+      return rows;
+    }
+
+    function buildItems() {
+      var type = document.getElementById("packType").value;
+      var pid = document.getElementById("packId").value.replace(/[^a-zA-Z0-9_]/g, "_") || "user_custom_pack";
+      var rows = parseCSVLines(document.getElementById("csvInput").value);
+      if (rows.length <= 1) return [];
+      var items = [];
+      for (var i = 1; i < rows.length; i++) {
+        var r = rows[i];
+        var lv = Math.max(1, Math.min(3, parseInt(r[0], 10) || 1));
+        if (type === "custom_qa" && r.length >= 7) {
+          items.push({
+            id: pid + "_" + i,
+            level: lv,
+            prompt: { zh: r[1], en: r[1] },
+            mainText: { zh: r[2], en: r[2] },
+            answer: { zh: r[3], en: r[3] },
+            wrongs: { zh: [r[4], r[5], r[6]], en: [r[4], r[5], r[6]] },
+            illus: null,
+            tip: { zh: r[7] || r[3], en: r[7] || r[3] }
+          });
+        } else if (type === "mandarin_en" && r.length >= 7) {
+          items.push({
+            id: pid + "_" + i,
+            level: lv,
+            hanzi: r[1],
+            pinyin: r[2],
+            en: r[3],
+            wrongPy: [r[4], r[5], r[6]],
+            illus: null,
+            tipZh: r[7] || (r[1] + " (" + r[2] + ")"),
+            tipEn: r[8] || (r[1] + " (" + r[2] + ") = " + r[3])
+          });
+        } else if (type === "word" && r.length >= 4) {
+          var word = r[1];
+          var bIdx = parseInt(r[4], 10);
+          if (isNaN(bIdx) || bIdx < 0 || bIdx >= word.length) bIdx = 0;
+          items.push({
+            id: pid + "_" + i,
+            level: lv,
+            word: word,
+            cn: r[2],
+            cat: r[3] || "Custom",
+            illus: null,
+            blankIdx: bIdx,
+            tip: r[5] || (word + " = " + r[2])
+          });
+        }
+      }
+      return items;
+    }
+
+    function parseAndPreview() {
+      var items = buildItems();
+      var html = "<p><b>Parsed / 已识别有效题目：</b>" + items.length + " 条</p>";
+      if (items.length > 0) {
+        html += "<table><tr><th>#</th><th>ID</th><th>Level</th><th>Preview</th></tr>";
+        for (var i = 0; i < items.length; i++) {
+          var it = items[i];
+          var summary = it.hanzi ? (it.hanzi + " / " + it.pinyin + " / " + it.en)
+            : (it.word ? (it.word + " = " + it.cn) : (it.prompt.zh + " -> " + it.answer.zh));
+          html += "<tr><td>" + (i + 1) + "</td><td>" + it.id + "</td><td>" + it.level + "</td><td>" + summary + "</td></tr>";
+        }
+        html += "</table>";
+      }
+      document.getElementById("previewArea").innerHTML = html;
+    }
+
+    function downloadJS(fixedName) {
+      var items = buildItems();
+      if (items.length === 0) {
+        alert("No valid items parsed! Please check CSV format.");
+        return;
+      }
+      var pid = document.getElementById("packId").value.replace(/[^a-zA-Z0-9_]/g, "_") || "user_custom_pack";
+      var type = document.getElementById("packType").value;
+      var titleZh = document.getElementById("titleZh").value || pid;
+      var titleEn = document.getElementById("titleEn").value || pid;
+
+      var packObj = {
+        id: pid,
+        version: "1.0.0",
+        type: type,
+        title: { zh: titleZh, en: titleEn },
+        desc: { zh: "自定义扩展题库（" + items.length + "题）", en: "Custom pack (" + items.length + " items)" },
+        defaultEnabled: true,
+        items: items
+      };
+
+      var code = "/* Generated by MeowStudy Pack Studio (ES5) */\n"
+        + "(function () {\n"
+        + "  if (window.MeowPackRegistry) {\n"
+        + "    window.MeowPackRegistry.register(" + JSON.stringify(packObj, null, 2) + ");\n"
+        + "  }\n"
+        + "})();\n";
+
+      var blob = new Blob([code], { type: "application/javascript;charset=utf-8" });
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = fixedName || (pid + ".js");
+      a.click();
+    }
+
+    renderPlaceholder();
+  </script>
+</body>
+</html>

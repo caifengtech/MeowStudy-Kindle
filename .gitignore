@@ -1,0 +1,15 @@
+# Local downloads, backups, fonts & build outputs
+downloads/
+dist/
+*.bak
+*.ttf
+*.otf
+*.zip
+
+# Personal photos / local workspace temp files
+微信图片_*.jpg
+meow-study/
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
