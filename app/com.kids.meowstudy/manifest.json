@@ -1,12 +1,12 @@
 {
   "minVersion": 1,
   "manifestVersion": 2,
-  "appVersion": "v3.0.0",
+  "appVersion": "v4.0.0",
   "waf": true,
   "id": "com.kids.meowstudy",
   "name": "小猫学堂",
   "author": "caifengtech",
-  "description": "Bilingual E-Ink virtual pet learning game for kids: Chinese Pinyin, Mandarin, English & Math",
+  "description": "Bilingual E-Ink virtual pet learning game v4: Princess Wardrobe, Dessert Cafe, Garden, Fairy Tales, Brain Puzzles, Chinese Pinyin, Mandarin, English & Math",
   "repo": "https://github.com/caifengtech/MeowStudy-Kindle",
   "icon": "icon.png",
   "entrypoint": "index.html"

@@ -370,15 +370,16 @@ window.MeowQuestions = (function () {
     var rawWrongs = item.wrongs;
     var wList = Array.isArray(rawWrongs) ? rawWrongs : (isEn() ? (rawWrongs.en || rawWrongs.zh) : (rawWrongs.zh || rawWrongs.en));
     var options = [ans].concat((wList || []).slice(0, 3));
+    var mainDisplay = P(item.mainText);
     return {
       uid: item.id + "_cqa",
       baseId: item.id,
-      domain: "word",
+      domain: "trivia",
       tag: T("tagCustomQA"),
       guide: P(item.prompt),
       hanzi: null,
       pinyin: null,
-      word: P(item.mainText),
+      word: mainDisplay,
       trainText: null,
       mathText: null,
       mathDots: null,
@@ -622,14 +623,14 @@ window.MeowQuestions = (function () {
       if (mnPool.length >= 4) mixTracks.push("mandarin");
       if (wdPool.length >= 4) mixTracks.push("word");
       mixTracks.push("math");
-      if (qaPool.length > 0) mixTracks.push("custom_qa");
+      if (qaPool.length > 0) mixTracks.push("trivia");
       if (pyPool.length >= 4 && mnPool.length < 4) mixTracks.push("pinyin");
     } else {
       if (pyPool.length >= 4) mixTracks.push("pinyin");
       if (wdPool.length >= 4) mixTracks.push("word");
       mixTracks.push("math");
+      if (qaPool.length > 0) mixTracks.push("trivia");
       if (mnPool.length >= 4) mixTracks.push("mandarin");
-      if (qaPool.length > 0) mixTracks.push("custom_qa");
     }
     if (mixTracks.length === 0) mixTracks = ["math"];
 
@@ -664,13 +665,12 @@ window.MeowQuestions = (function () {
         var wr = Math.random();
         var wSub;
         if (isEn()) {
-          // 英文界面：侧重拼写填空、自然拼读首字母、以及看图认词
           wSub = wr < 0.45 ? "spell" : (wr < 0.80 ? "phonics" : "cn2en");
         } else {
           wSub = wr < 0.35 ? "cn2en" : (wr < 0.65 ? "en2cn" : (wr < 0.85 ? "spell" : "phonics"));
         }
         result.push(buildWordQuestion(wItem, wSub, wdAll));
-      } else if (domain === "custom_qa" && qaPool.length > 0) {
+      } else if ((domain === "trivia" || domain === "custom_qa") && qaPool.length > 0) {
         if (qaIdx >= qaPool.length) qaIdx = 0;
         var qItem = qaPool[qaIdx++];
         if (usedBase[qItem.id] && result.length < qaPool.length) continue;

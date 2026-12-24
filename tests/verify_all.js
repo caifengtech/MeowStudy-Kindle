@@ -13,10 +13,13 @@ var APP_DIR = path.join(ROOT, "app", "com.kids.meowstudy");
 var JS_LOAD_ORDER = [
   "i18n.js",
   "cats.js",
+  "minigames.js",
   "packs/registry.js",
   "packs/zh_pinyin_starter.js",
   "packs/en_vocab_starter.js",
   "packs/mandarin_for_en.js",
+  "packs/zh_poetry_kids.js",
+  "packs/kids_life_science.js",
   "packs/custom_pack_sample.js",
   "packs/user_custom.js",
   "questions.js",
@@ -37,7 +40,10 @@ var filesToScan = JS_LOAD_ORDER.concat(["index.html"]);
 filesToScan.forEach(function (rel) {
   var content = fs.readFileSync(path.join(APP_DIR, rel), "utf8");
   if (rel.endsWith(".js")) {
-    var stripped = content.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*/g, "");
+    var stripped = content
+      .replace(/\/\*[\s\S]*?\*\//g, "")
+      .replace(/\/\/.*/g, "")
+      .replace(/"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'/g, '""');
     var m = es6Re.exec(stripped);
     if (m) throw new Error("Non-ES5 token '" + m[0] + "' found in " + rel);
     new Function(content);
@@ -121,6 +127,7 @@ JS_LOAD_ORDER.forEach(function (rel) {
   vm.runInContext(fs.readFileSync(path.join(APP_DIR, rel), "utf8"), sandbox);
   if (rel === "i18n.js") sandbox.MeowI18n = sandbox.window.MeowI18n;
   if (rel === "cats.js") sandbox.MeowArt = sandbox.window.MeowArt;
+  if (rel === "minigames.js") sandbox.MeowMini = sandbox.window.MeowMini;
   if (rel === "packs/registry.js") sandbox.MeowPackRegistry = sandbox.window.MeowPackRegistry;
   if (rel === "questions.js") sandbox.MeowQuestions = sandbox.window.MeowQuestions;
   if (rel === "app.js") sandbox.MeowApp = sandbox.window.MeowApp;
@@ -205,7 +212,7 @@ console.log("[OK] Audited", packs.length, "packs with", totalItems, "total uniqu
 });
 console.log("[OK] Bilingual ZH & EN quiz engine + 210 math stress questions passed");
 
-// 7. 端到端沙箱实测：v2.0 存档迁移 -> 双语热切 -> 题库包切换 -> 答题专注模式校验
+// 7. 端到端沙箱实测：v2.0 存档迁移 -> 双语热切 -> 题库包切换 -> 答题专注模式校验 -> v4.0 五大板块校验
 loadHandlers.forEach(function (fn) { fn(); });
 if (elements["ui-fish-count"].innerHTML !== "36" || sandbox.document.body.className !== "screen-lg") {
   throw new Error("Init / migration / screen-lg check failed");
@@ -225,10 +232,127 @@ for (var step = 0; step < 5; step++) {
   if (elements["ui-next-btn"].className.indexOf("hidden") >= 0) {
     throw new Error("Fixed bottom Next button should be visible after answering");
   }
-  sandbox.MeowApp.nextQuestion();
+  sandbox.MeowApp.handleBottomNext();
 }
 if (elements["ui-top-bar"].className.indexOf("hidden") >= 0) {
   throw new Error("Top bar should be restored after finishing quiz");
 }
 sandbox.MeowApp.toggleLang(); // 切回中文
-console.log("[OK] End-to-end bilingual migration, pack toggle, focus quiz & fixed Next button passed!");
+
+// 7b. trivia 模式与古诗/百科题库实测
+sandbox.MeowApp.startQuiz("trivia");
+for (var tStep = 0; tStep < 5; tStep++) {
+  sandbox.MeowApp.answerOption(0);
+  sandbox.MeowApp.handleBottomNext();
+}
+
+// 7c. v4.0 美术矢量全覆盖检查 (22件装扮、4照料动作、4动物伙伴、5x4花朵、时钟、串珠、甜点)
+var testGears = [
+  "moonhang", "tower", "musicbox", "box", "teatable", "pillow",
+  "wings", "bag", "dress", "wand", "magnifier", "necklace",
+  "scarf", "bowtie", "glasses", "bow", "unicorn", "wreath",
+  "wizard", "crown", "trophy", "yarn"
+];
+testGears.forEach(function (gId) {
+  var w = {};
+  w[gId] = true;
+  var svg = sandbox.MeowArt.renderCatSVG("happy", 5, w, "bunny");
+  if (!svg || svg.indexOf("<svg") < 0) throw new Error("renderCatSVG failed for gear: " + gId);
+});
+["happy", "bath", "brush", "tuck"].forEach(function (m) {
+  var svg = sandbox.MeowArt.renderCatSVG(m, 6, { crown: true, dress: true });
+  if (!svg || svg.indexOf("<svg") < 0) throw new Error("renderCatSVG failed for mood: " + m);
+});
+sandbox.MeowMini.FRIENDS.forEach(function (f) {
+  if (sandbox.MeowArt.renderFriendSVG(f.id).indexOf("<svg") < 0) throw new Error("Friend SVG failed: " + f.id);
+});
+sandbox.MeowMini.FLOWERS.forEach(function (fl) {
+  for (var st = 0; st < 4; st++) {
+    if (sandbox.MeowArt.renderFlowerSVG(fl.id, st).indexOf("<svg") < 0) throw new Error("Flower SVG failed: " + fl.id + " stage " + st);
+  }
+});
+if (sandbox.MeowArt.renderClockSVG(3, 15).indexOf("<svg") < 0) throw new Error("Clock SVG failed");
+if (sandbox.MeowArt.renderBeadItemSVG("star").indexOf("<svg") < 0) throw new Error("Bead SVG failed");
+sandbox.MeowMini.DESSERTS.forEach(function (ds) {
+  if (sandbox.MeowArt.renderDessertSVG(ds.id).indexOf("<svg") < 0) throw new Error("Dessert SVG failed: " + ds.id);
+});
+
+// 7d. v4.0 小游戏生成器 & 6大绘本结构检查
+for (var mIdx = 0; mIdx < 10; mIdx++) {
+  var diff = (mIdx % 3) + 1;
+  var ord = sandbox.MeowMini.generateCafeOrder(diff);
+  if (!ord || !ord.options || ord.options.length !== 4) throw new Error("Invalid Cafe order");
+  var deck = sandbox.MeowMini.generateMemoryDeck(diff, {});
+  if (!deck || !deck.cards || deck.cards.length < 6) throw new Error("Invalid Memory deck");
+  var pat = sandbox.MeowMini.generatePatternQuestion(diff);
+  if (!pat || !pat.options || pat.options.length !== 4) throw new Error("Invalid Pattern question");
+  var clk = sandbox.MeowMini.generateClockQuestion(diff);
+  if (!clk || !clk.options || clk.options.length !== 4) throw new Error("Invalid Clock question");
+}
+if (!sandbox.MeowMini.STORIES || sandbox.MeowMini.STORIES.length !== 6) {
+  throw new Error("Expected 6 fairy tales in MeowMini.STORIES");
+}
+sandbox.MeowMini.STORIES.forEach(function (st) {
+  if (!st.pages || st.pages.length < 3) throw new Error("Story pages invalid: " + st.id);
+  var hasPuzzle = false;
+  st.pages.forEach(function (pg) {
+    if (pg.puzzle) {
+      hasPuzzle = true;
+      if (!pg.puzzle.answer || !pg.puzzle.answer.zh || !pg.puzzle.answer.en ||
+          !pg.puzzle.wrongs || pg.puzzle.wrongs.zh.length !== 3 || pg.puzzle.wrongs.en.length !== 3) {
+        throw new Error("Story puzzle must have zh/en answer + 3 wrongs: " + st.id);
+      }
+    }
+  });
+  if (!hasPuzzle) throw new Error("Story missing interactive puzzle: " + st.id);
+});
+
+// 7e. 照料互动、花园浇水、衣橱同槽位互斥、小游戏全流程与柔和护眼检查
+sandbox.MeowApp.goTab("home");
+sandbox.MeowApp.careCat("bath");
+sandbox.MeowApp.careCat("brush");
+sandbox.MeowApp.careCat("tuck");
+sandbox.MeowApp.goTab("shop");
+sandbox.MeowApp.setShopSub("wardrobe");
+sandbox.MeowApp.buyOrToggleGear("crown");
+sandbox.MeowApp.buyOrToggleGear("unicorn"); // head 槽位互斥应不报错
+sandbox.MeowApp.setShopSub("garden");
+sandbox.MeowApp.pickSeed("rose");
+sandbox.MeowApp.waterGarden();
+
+sandbox.MeowApp.startCafe();
+sandbox.MeowApp.answerCafe(0);
+sandbox.MeowApp.exitPlaySub();
+
+sandbox.MeowApp.startMemory();
+sandbox.MeowApp.flipMemory(0);
+sandbox.MeowApp.flipMemory(1);
+sandbox.MeowApp.exitPlaySub();
+
+sandbox.MeowApp.startPattern();
+sandbox.MeowApp.answerPattern(0);
+sandbox.MeowApp.exitPlaySub();
+
+sandbox.MeowApp.startClock();
+sandbox.MeowApp.answerClock(0);
+sandbox.MeowApp.exitPlaySub();
+
+sandbox.MeowApp.openStoryMenu();
+sandbox.MeowApp.openStoryBook(sandbox.MeowMini.STORIES[0].id);
+sandbox.MeowApp.exitPlaySub();
+
+sandbox.MeowApp.setEyeRest(15);
+sandbox.MeowApp._debugForceEyeTimerExpired();
+sandbox.MeowApp.startQuiz("math");
+for (var eStep = 0; eStep < 5; eStep++) {
+  sandbox.MeowApp.answerOption(0);
+  sandbox.MeowApp.handleBottomNext();
+}
+if (elements["eye-rest-modal"].className.indexOf("hidden") >= 0) {
+  throw new Error("Gentle eye-rest overlay should appear when eye timer expired after round");
+}
+sandbox.MeowApp.confirmEyeRest();
+if (elements["eye-rest-modal"].className.indexOf("hidden") < 0) {
+  throw new Error("Eye-rest overlay should close after confirmEyeRest()");
+}
+console.log("[OK] End-to-end v4.0 bilingual, all 5 pillars, wardrobe slots & eye-rest verified!");
