@@ -110,7 +110,8 @@ var sandbox = {
     innerWidth: 1072,
     localStorage: {
       getItem: function (k) { return storage.hasOwnProperty(k) ? storage[k] : null; },
-      setItem: function (k, v) { storage[k] = String(v); }
+      setItem: function (k, v) { storage[k] = String(v); },
+      removeItem: function (k) { delete storage[k]; }
     },
     scrollTo: function () {},
     addEventListener: function (ev, fn) {
@@ -246,7 +247,7 @@ for (var tStep = 0; tStep < 5; tStep++) {
   sandbox.MeowApp.handleBottomNext();
 }
 
-// 7c. v4.0 美术矢量全覆盖检查 (22件装扮、4照料动作、4动物伙伴、5x4花朵、时钟、串珠、甜点)
+// 7c. v5.0 美术矢量全覆盖检查 (22件装扮、4照料动作、4动物伙伴、15x4花朵+猫窝摆花、时钟、串珠、甜点)
 var testGears = [
   "moonhang", "tower", "musicbox", "box", "teatable", "pillow",
   "wings", "bag", "dress", "wand", "magnifier", "necklace",
@@ -256,16 +257,19 @@ var testGears = [
 testGears.forEach(function (gId) {
   var w = {};
   w[gId] = true;
-  var svg = sandbox.MeowArt.renderCatSVG("happy", 5, w, "bunny");
+  var svg = sandbox.MeowArt.renderCatSVG("happy", 5, w, "bunny", "sakura");
   if (!svg || svg.indexOf("<svg") < 0) throw new Error("renderCatSVG failed for gear: " + gId);
 });
 ["happy", "bath", "brush", "tuck"].forEach(function (m) {
-  var svg = sandbox.MeowArt.renderCatSVG(m, 6, { crown: true, dress: true });
+  var svg = sandbox.MeowArt.renderCatSVG(m, 6, { crown: true, dress: true }, "unicorn", "lotus");
   if (!svg || svg.indexOf("<svg") < 0) throw new Error("renderCatSVG failed for mood: " + m);
 });
 sandbox.MeowMini.FRIENDS.forEach(function (f) {
   if (sandbox.MeowArt.renderFriendSVG(f.id).indexOf("<svg") < 0) throw new Error("Friend SVG failed: " + f.id);
 });
+if (!sandbox.MeowMini.FLOWERS || sandbox.MeowMini.FLOWERS.length !== 15) {
+  throw new Error("Expected 15 flowers in MeowMini.FLOWERS, got " + (sandbox.MeowMini.FLOWERS ? sandbox.MeowMini.FLOWERS.length : 0));
+}
 sandbox.MeowMini.FLOWERS.forEach(function (fl) {
   for (var st = 0; st < 4; st++) {
     if (sandbox.MeowArt.renderFlowerSVG(fl.id, st).indexOf("<svg") < 0) throw new Error("Flower SVG failed: " + fl.id + " stage " + st);
@@ -277,7 +281,10 @@ sandbox.MeowMini.DESSERTS.forEach(function (ds) {
   if (sandbox.MeowArt.renderDessertSVG(ds.id).indexOf("<svg") < 0) throw new Error("Dessert SVG failed: " + ds.id);
 });
 
-// 7d. v4.0 小游戏生成器 & 6大绘本结构检查
+// 7d. v5.0 纯答题小游戏生成器检查 + 确认已彻底移除阅读故事模块
+if (typeof sandbox.MeowMini.STORIES !== "undefined") {
+  throw new Error("STORIES reading module should be removed in v5.0");
+}
 for (var mIdx = 0; mIdx < 10; mIdx++) {
   var diff = (mIdx % 3) + 1;
   var ord = sandbox.MeowMini.generateCafeOrder(diff);
@@ -289,36 +296,42 @@ for (var mIdx = 0; mIdx < 10; mIdx++) {
   var clk = sandbox.MeowMini.generateClockQuestion(diff);
   if (!clk || !clk.options || clk.options.length !== 4) throw new Error("Invalid Clock question");
 }
-if (!sandbox.MeowMini.STORIES || sandbox.MeowMini.STORIES.length !== 6) {
-  throw new Error("Expected 6 fairy tales in MeowMini.STORIES");
-}
-sandbox.MeowMini.STORIES.forEach(function (st) {
-  if (!st.pages || st.pages.length < 3) throw new Error("Story pages invalid: " + st.id);
-  var hasPuzzle = false;
-  st.pages.forEach(function (pg) {
-    if (pg.puzzle) {
-      hasPuzzle = true;
-      if (!pg.puzzle.answer || !pg.puzzle.answer.zh || !pg.puzzle.answer.en ||
-          !pg.puzzle.wrongs || pg.puzzle.wrongs.zh.length !== 3 || pg.puzzle.wrongs.en.length !== 3) {
-        throw new Error("Story puzzle must have zh/en answer + 3 wrongs: " + st.id);
-      }
-    }
-  });
-  if (!hasPuzzle) throw new Error("Story missing interactive puzzle: " + st.id);
-});
 
-// 7e. 照料互动、花园浇水、衣橱同槽位互斥、小游戏全流程与柔和护眼检查
+// 7e. 照料、15种花浇水开花摆件、全分页器、趣味答题、护眼弹窗与数据彻底重置检查
 sandbox.MeowApp.goTab("home");
 sandbox.MeowApp.careCat("bath");
 sandbox.MeowApp.careCat("brush");
 sandbox.MeowApp.careCat("tuck");
-sandbox.MeowApp.goTab("shop");
-sandbox.MeowApp.setShopSub("wardrobe");
-sandbox.MeowApp.buyOrToggleGear("crown");
-sandbox.MeowApp.buyOrToggleGear("unicorn"); // head 槽位互斥应不报错
-sandbox.MeowApp.setShopSub("garden");
-sandbox.MeowApp.pickSeed("rose");
+
+sandbox.MeowApp.goTab("garden");
+sandbox.MeowApp.pickSeed("sakura");
 sandbox.MeowApp.waterGarden();
+sandbox.MeowApp.waterGarden();
+sandbox.MeowApp.waterGarden(); // 3滴水盛开樱花并自动摆进猫窝
+sandbox.MeowApp.stepSeed(1);
+sandbox.MeowApp.setGardenSub("album");
+sandbox.MeowApp.turnPage("gardenAlbum", 1);
+sandbox.MeowApp.selectFlowerFromAlbum("lotus");
+
+sandbox.MeowApp.goTab("more");
+sandbox.MeowApp.setMoreSub("wardrobe");
+sandbox.MeowApp.turnPage("wardrobe", 1);
+sandbox.MeowApp.buyOrToggleGear("bow");
+sandbox.MeowApp.buyOrToggleGear("unicorn");
+sandbox.MeowApp.setMoreSub("stats");
+sandbox.MeowApp.turnPage("badges", 1);
+sandbox.MeowApp.setStatsSub("albums");
+sandbox.MeowApp.turnPage("desserts", 1);
+sandbox.MeowApp.setMoreSub("settings");
+sandbox.MeowApp.setSettingsSub("packs");
+sandbox.MeowApp.turnPage("packs", 1);
+sandbox.MeowApp.setSettingsSub("names");
+sandbox.MeowApp.setSettingsSub("general");
+
+sandbox.MeowApp.goTab("play");
+sandbox.MeowApp.setPlayTab("fun");
+sandbox.MeowApp.toggleRoundSize();
+sandbox.MeowApp.toggleRoundSize();
 
 sandbox.MeowApp.startCafe();
 sandbox.MeowApp.answerCafe(0);
@@ -337,10 +350,6 @@ sandbox.MeowApp.startClock();
 sandbox.MeowApp.answerClock(0);
 sandbox.MeowApp.exitPlaySub();
 
-sandbox.MeowApp.openStoryMenu();
-sandbox.MeowApp.openStoryBook(sandbox.MeowMini.STORIES[0].id);
-sandbox.MeowApp.exitPlaySub();
-
 sandbox.MeowApp.setEyeRest(15);
 sandbox.MeowApp._debugForceEyeTimerExpired();
 sandbox.MeowApp.startQuiz("math");
@@ -355,4 +364,17 @@ sandbox.MeowApp.confirmEyeRest();
 if (elements["eye-rest-modal"].className.indexOf("hidden") < 0) {
   throw new Error("Eye-rest overlay should close after confirmEyeRest()");
 }
-console.log("[OK] End-to-end v4.0 bilingual, all 5 pillars, wardrobe slots & eye-rest verified!");
+
+// 7f. 数据重置功能实测（彻底清空小鱼干、等级、装扮、花朵与答题记录）
+sandbox.MeowApp._debugResetDirect();
+var resetRaw = sandbox.window.localStorage.getItem("meow_study_save_v1");
+var resetObj = JSON.parse(resetRaw);
+if (resetObj.fish !== 5 || resetObj.exp !== 0 || resetObj.waterDrops !== 3 || resetObj.totalCorrect !== 0 ||
+    Object.keys(resetObj.ownedGears).length !== 0 || Object.keys(resetObj.garden.bloomed).length !== 0 ||
+    resetObj.garden.placedFlower !== null) {
+  throw new Error("Data reset did not cleanly restore initial state!");
+}
+if (elements["ui-fish-count"].innerHTML !== "5" || elements["ui-water-count"].innerHTML !== "3") {
+  throw new Error("Top bar did not refresh after data reset!");
+}
+console.log("[OK] End-to-end v5.0 large-font zero-scroll, 15 flowers, pagination, eye-rest & data reset verified!");

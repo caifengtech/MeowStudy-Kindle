@@ -17,7 +17,7 @@
 </head>
 <body>
   <div id="app">
-    <!-- 顶部小猫状态栏（答题/小游戏中自动隐藏，腾出垂直空间） -->
+    <!-- 顶部极简大字状态栏（答题中自动隐藏，零滚屏） -->
     <div id="ui-top-bar" class="top-bar">
       <table class="top-table">
         <tr>
@@ -27,6 +27,9 @@
           </td>
           <td style="text-align: right; white-space: nowrap;">
             <button id="ui-lang-btn" class="lang-pill" onclick="MeowApp.toggleLang()">EN</button>
+            <span class="water-pill">
+              <span id="lbl-water-top">水滴</span> <span id="ui-water-count">3</span>
+            </span>
             <span class="fish-pill">
               <svg viewBox="0 0 36 20" width="44" height="24" style="vertical-align: -3px;"><ellipse cx="14" cy="10" rx="11" ry="7" fill="#000"/><polygon points="24,10 34,3 34,17" fill="#000"/><circle cx="9" cy="9" r="1.8" fill="#FFF"/></svg>
               <span id="ui-fish-count">5</span>
@@ -38,11 +41,11 @@
       <table class="stats-table">
         <tr>
           <td>
-            <span id="lbl-hunger">饱食度</span> <span id="ui-hunger-text">80%</span>
+            <span id="lbl-hunger">饱食</span> <span id="ui-hunger-text">80%</span>
             <div class="meter-wrap"><div id="ui-hunger-bar" class="meter-fill" style="width: 80%;"></div></div>
           </td>
           <td>
-            <span id="lbl-mood">开心值</span> <span id="ui-mood-text">90%</span>
+            <span id="lbl-mood">开心</span> <span id="ui-mood-text">90%</span>
             <div class="meter-wrap"><div id="ui-mood-bar" class="meter-fill" style="width: 90%;"></div></div>
           </td>
           <td>
@@ -53,7 +56,7 @@
       </table>
     </div>
 
-    <!-- ==================== 视图 1：小猫窝 ==================== -->
+    <!-- ==================== 视图 1：小猫窝（一屏全显，零滚动） ==================== -->
     <div id="view-home">
       <div class="stage-box">
         <div class="speech-bubble">
@@ -61,10 +64,9 @@
           <div id="ui-speech-cn" class="speech-cn"></div>
         </div>
         <div id="ui-cat-stage-svg" class="cat-canvas" onclick="MeowApp.petCat()"></div>
-        <div id="ui-stage-hint" class="stage-hint"></div>
       </div>
 
-      <!-- 4项过家家照顾条 -->
+      <!-- 4 项超大字过家家照顾条 -->
       <table class="care-table">
         <tr>
           <td><button id="btn-care-feed" class="care-btn" onclick="MeowApp.quickFeed()">喂鱼干</button></td>
@@ -74,169 +76,144 @@
         </tr>
       </table>
 
+      <!-- 2 个超大主入口 -->
       <table class="action-table">
         <tr>
-          <td>
-            <button class="btn btn-full" onclick="MeowApp.openGardenQuick()">
-              <span id="lbl-quick-garden">魔法花园</span>
-              <span id="lbl-quick-garden-sub" class="sub-label">浇水种花 · 公主衣橱</span>
-            </button>
-          </td>
-          <td>
-            <button class="btn btn-primary btn-full" onclick="MeowApp.goTab('play')">
-              <span id="lbl-go-play">去游乐园</span>
-              <span id="lbl-go-play-sub" class="sub-label">闯关 · 甜品屋 · 童话 · 益智</span>
-            </button>
-          </td>
+          <td><button id="btn-home-garden" class="btn btn-full home-big-btn" onclick="MeowApp.goTab('garden')">去种花 (3滴)</button></td>
+          <td><button id="btn-home-play" class="btn btn-primary btn-full home-big-btn" onclick="MeowApp.goTab('play')">开始答题</button></td>
         </tr>
       </table>
 
-      <div class="card">
-        <div id="lbl-daily-title" class="card-title">★ 今日小猫日记</div>
-        <div id="ui-daily-goal" class="daily-goal-text"></div>
-        <div id="ui-review-banner" class="hidden" style="margin-top: 10px;">
-          <button id="ui-review-banner-btn" class="btn btn-sm btn-full" onclick="MeowApp.startQuiz('review')"></button>
-        </div>
+      <!-- 紧凑一行今日进度与错题直达 -->
+      <div class="compact-strip">
+        <table class="strip-table">
+          <tr>
+            <td id="ui-home-today" class="strip-text">今日 0 题</td>
+            <td style="text-align: right;">
+              <button id="ui-review-banner-btn" class="btn btn-sm hidden" onclick="MeowApp.startQuiz('review')">复习错题</button>
+            </td>
+          </tr>
+        </table>
       </div>
     </div>
 
-    <!-- ==================== 视图 2：游乐园（知识闯关 + 5大趣味游戏） ==================== -->
+    <!-- ==================== 视图 2：去答题（纯答题 · 双标签一屏零滚动） ==================== -->
     <div id="view-play" class="hidden">
       <div id="sub-play-menu">
-        <div class="card">
-          <div id="lbl-diff-title" class="card-title">★ 难度星级 &amp; 每轮题数</div>
+        <!-- 紧凑顶控栏：星级 + 题数 + 学科/趣味切换 -->
+        <div class="card card-tight">
           <table class="diff-table">
             <tr>
-              <td><button id="diff-btn-1" class="btn diff-btn" onclick="MeowApp.setDifficulty(1)">★ 1星启蒙</button></td>
-              <td><button id="diff-btn-2" class="btn diff-btn" onclick="MeowApp.setDifficulty(2)">★★ 2星进阶</button></td>
-              <td><button id="diff-btn-3" class="btn diff-btn" onclick="MeowApp.setDifficulty(3)">★★★ 3星学霸</button></td>
+              <td><button id="diff-btn-1" class="btn diff-btn" onclick="MeowApp.setDifficulty(1)">★ 1星</button></td>
+              <td><button id="diff-btn-2" class="btn diff-btn" onclick="MeowApp.setDifficulty(2)">★★ 2星</button></td>
+              <td><button id="diff-btn-3" class="btn diff-btn" onclick="MeowApp.setDifficulty(3)">★★★ 3星</button></td>
             </tr>
           </table>
-          <table class="count-table">
+          <table class="subtab-table" style="margin-top: 10px; margin-bottom: 0;">
             <tr>
-              <td><button id="cnt-btn-5" class="btn diff-btn" onclick="MeowApp.setRoundSize(5)">5题 轻松局</button></td>
-              <td><button id="cnt-btn-10" class="btn diff-btn" onclick="MeowApp.setRoundSize(10)">10题 大闯关(满分+5)</button></td>
+              <td style="width: 38%;"><button id="play-tab-core" class="btn diff-btn" onclick="MeowApp.setPlayTab('core')">学科答题</button></td>
+              <td style="width: 38%;"><button id="play-tab-fun" class="btn diff-btn" onclick="MeowApp.setPlayTab('fun')">趣味答题</button></td>
+              <td style="width: 24%;"><button id="cnt-toggle-btn" class="btn diff-btn" onclick="MeowApp.toggleRoundSize()">5题局</button></td>
             </tr>
           </table>
-          <div id="ui-diff-desc" class="diff-desc-text"></div>
         </div>
 
-        <!-- 梦幻过家家 & 益智小游戏 -->
-        <div class="card">
-          <div id="lbl-mini-title" class="card-title">★ 梦幻过家家 &amp; 脑力小游戏</div>
-          <table class="mode-table">
-            <tr>
-              <td>
-                <button class="btn btn-primary mode-btn" onclick="MeowApp.startCafe()">
-                  <span class="mode-icon">[甜品]</span>
-                  <span id="lbl-mini-cafe-name" class="mode-name">猫咪甜品屋</span>
-                  <span id="lbl-mini-cafe-desc" class="mode-desc" style="color:#EAEAEA;"></span>
-                </button>
-              </td>
-              <td>
-                <button class="btn mode-btn" onclick="MeowApp.startMemory()">
-                  <span class="mode-icon">[翻牌]</span>
-                  <span id="lbl-mini-match-name" class="mode-name">翻翻乐配对</span>
-                  <span id="lbl-mini-match-desc" class="mode-desc"></span>
-                </button>
-              </td>
-            </tr>
-            <tr>
-              <td>
-                <button class="btn mode-btn" onclick="MeowApp.startPattern()">
-                  <span class="mode-icon">[手链]</span>
-                  <span id="lbl-mini-pattern-name" class="mode-name">珍珠找规律</span>
-                  <span id="lbl-mini-pattern-desc" class="mode-desc"></span>
-                </button>
-              </td>
-              <td>
-                <button class="btn mode-btn" onclick="MeowApp.startClock()">
-                  <span class="mode-icon">[时钟]</span>
-                  <span id="lbl-mini-clock-name" class="mode-name">滴答小闹钟</span>
-                  <span id="lbl-mini-clock-desc" class="mode-desc"></span>
-                </button>
-              </td>
-            </tr>
-          </table>
-          <div style="margin-top: 12px;">
-            <button class="btn btn-full" onclick="MeowApp.openStoryMenu()">
-              <span id="lbl-mini-story-name">魔法童话屋</span>
-              <span id="lbl-mini-story-desc" class="sub-label"></span>
-            </button>
-          </div>
-        </div>
-
-        <!-- 知识大闯关 -->
-        <div class="card">
-          <div id="lbl-mode-title" class="card-title">♥ 知识大闯关</div>
+        <!-- 学科答题（2x3 超大字 6 宫格，零滚屏） -->
+        <div id="play-panel-core">
           <table class="mode-table">
             <tr>
               <td>
                 <button id="btn-mode-pinyin" class="btn mode-btn" onclick="MeowApp.startQuiz('pinyin')">
                   <span class="mode-icon">[拼]</span>
-                  <span id="lbl-mode-pinyin-name" class="mode-name">拼音大冒险</span>
-                  <span id="lbl-mode-pinyin-desc" class="mode-desc"></span>
+                  <span id="lbl-mode-pinyin-name" class="mode-name">拼音冒险</span>
                 </button>
               </td>
-              <td>
-                <button id="btn-mode-mandarin" class="btn mode-btn" onclick="MeowApp.startQuiz('mandarin')">
-                  <span class="mode-icon">[汉字]</span>
-                  <span id="lbl-mode-mandarin-name" class="mode-name">双语学汉语</span>
-                  <span id="lbl-mode-mandarin-desc" class="mode-desc"></span>
-                </button>
-              </td>
-            </tr>
-            <tr>
               <td>
                 <button id="btn-mode-word" class="btn mode-btn" onclick="MeowApp.startQuiz('word')">
                   <span class="mode-icon">[ABC]</span>
-                  <span id="lbl-mode-word-name" class="mode-name">小猫学单词</span>
-                  <span id="lbl-mode-word-desc" class="mode-desc"></span>
-                </button>
-              </td>
-              <td>
-                <button class="btn mode-btn" onclick="MeowApp.startQuiz('math')">
-                  <span class="mode-icon">[+ -]</span>
-                  <span id="lbl-mode-math-name" class="mode-name">口算小鱼塘</span>
-                  <span id="lbl-mode-math-desc" class="mode-desc"></span>
+                  <span id="lbl-mode-word-name" class="mode-name">英语单词</span>
                 </button>
               </td>
             </tr>
             <tr>
               <td>
+                <button class="btn mode-btn" onclick="MeowApp.startQuiz('math')">
+                  <span class="mode-icon">[+ -]</span>
+                  <span id="lbl-mode-math-name" class="mode-name">口算鱼塘</span>
+                </button>
+              </td>
+              <td>
                 <button id="btn-mode-trivia" class="btn mode-btn" onclick="MeowApp.startQuiz('trivia')">
-                  <span class="mode-icon">[诗/科]</span>
-                  <span id="lbl-mode-trivia-name" class="mode-name">古诗与百科</span>
-                  <span id="lbl-mode-trivia-desc" class="mode-desc"></span>
+                  <span class="mode-icon">[诗科]</span>
+                  <span id="lbl-mode-trivia-name" class="mode-name">古诗百科</span>
+                </button>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <button id="btn-mode-mandarin" class="btn mode-btn" onclick="MeowApp.startQuiz('mandarin')">
+                  <span class="mode-icon">[汉]</span>
+                  <span id="lbl-mode-mandarin-name" class="mode-name">双语汉语</span>
                 </button>
               </td>
               <td>
                 <button class="btn btn-primary mode-btn" onclick="MeowApp.startQuiz('mix')">
                   <span class="mode-icon">[★]</span>
-                  <span id="lbl-mode-mix-name" class="mode-name">全科混合闯关</span>
-                  <span id="lbl-mode-mix-desc" class="mode-desc" style="color: #EAEAEA;"></span>
+                  <span id="lbl-mode-mix-name" class="mode-name">全科混合</span>
                 </button>
               </td>
             </tr>
           </table>
-          <div style="margin-top: 12px;">
-            <button id="btn-mode-review" class="btn btn-sm btn-full" onclick="MeowApp.startQuiz('review')">
-              <span id="lbl-mode-review-name">消灭小错题</span> · <span id="ui-mode-review-desc"></span>
-            </button>
+          <div id="play-review-wrap" class="hidden" style="margin-top: 10px;">
+            <button id="btn-mode-review" class="btn btn-full review-big-btn" onclick="MeowApp.startQuiz('review')">复习错题</button>
           </div>
+        </div>
+
+        <!-- 趣味答题（2x2 超大字 4 宫格，零滚屏） -->
+        <div id="play-panel-fun" class="hidden">
+          <table class="mode-table">
+            <tr>
+              <td>
+                <button class="btn btn-primary mode-btn mode-btn-tall" onclick="MeowApp.startCafe()">
+                  <span class="mode-icon">[甜品]</span>
+                  <span id="lbl-mini-cafe-name" class="mode-name">甜品屋</span>
+                </button>
+              </td>
+              <td>
+                <button class="btn mode-btn mode-btn-tall" onclick="MeowApp.startClock()">
+                  <span class="mode-icon">[时钟]</span>
+                  <span id="lbl-mini-clock-name" class="mode-name">小闹钟</span>
+                </button>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <button class="btn mode-btn mode-btn-tall" onclick="MeowApp.startPattern()">
+                  <span class="mode-icon">[珠子]</span>
+                  <span id="lbl-mini-pattern-name" class="mode-name">找规律</span>
+                </button>
+              </td>
+              <td>
+                <button class="btn mode-btn mode-btn-tall" onclick="MeowApp.startMemory()">
+                  <span class="mode-icon">[翻牌]</span>
+                  <span id="lbl-mini-match-name" class="mode-name">翻翻乐</span>
+                </button>
+              </td>
+            </tr>
+          </table>
         </div>
       </div>
 
-      <!-- 子页 A：标准答题进行中 -->
+      <!-- 子页 A：标准答题进行中（隐藏顶栏，一屏零滚动） -->
       <div id="sub-play-quiz" class="hidden">
-        <div class="card">
+        <div class="card card-tight">
           <table class="quiz-header-table">
             <tr>
               <td><span id="ui-quiz-paws" class="paw-progress">● ○ ○ ○ ○</span></td>
               <td style="text-align: right;">
                 <span id="ui-quiz-streak" class="quiz-streak-text"></span>
                 <span class="fish-pill-sm">
-                  <svg viewBox="0 0 36 20" width="32" height="18" style="vertical-align: -2px;"><ellipse cx="14" cy="10" rx="11" ry="7" fill="#000"/><polygon points="24,10 34,3 34,17" fill="#000"/><circle cx="9" cy="9" r="1.8" fill="#FFF"/></svg>
+                  <svg viewBox="0 0 36 20" width="34" height="19" style="vertical-align: -2px;"><ellipse cx="14" cy="10" rx="11" ry="7" fill="#000"/><polygon points="24,10 34,3 34,17" fill="#000"/><circle cx="9" cy="9" r="1.8" fill="#FFF"/></svg>
                   <span id="ui-quiz-fish">0</span>
                 </span>
                 <button id="btn-quiz-exit" class="btn btn-sm" style="margin-left: 8px;" onclick="MeowApp.exitPlaySub()">退出</button>
@@ -281,15 +258,15 @@
       <!-- 子页 B：一轮结算 -->
       <div id="sub-play-summary" class="hidden">
         <div class="card summary-box">
-          <div id="ui-summary-cat" class="cat-canvas"></div>
+          <div id="ui-summary-cat" class="cat-canvas cat-canvas-sm"></div>
           <div id="ui-summary-stars" class="summary-stars">★★★★★</div>
           <div id="ui-summary-title" class="summary-title"></div>
           <div id="ui-summary-reward" class="summary-reward"></div>
           <div id="ui-summary-note" class="summary-note"></div>
-          <table class="action-table">
+          <table class="action-table" style="margin-bottom: 0;">
             <tr>
-              <td><button id="btn-sum-home" class="btn btn-full" onclick="MeowApp.goTab('home')">回去找小猫</button></td>
-              <td><button id="btn-sum-replay" class="btn btn-primary btn-full" onclick="MeowApp.replayQuiz()">再玩一轮</button></td>
+              <td><button id="btn-sum-home" class="btn btn-full" onclick="MeowApp.goTab('home')">回小猫窝</button></td>
+              <td><button id="btn-sum-replay" class="btn btn-primary btn-full" onclick="MeowApp.replayQuiz()">再答一轮</button></td>
             </tr>
           </table>
         </div>
@@ -297,7 +274,7 @@
 
       <!-- 子页 C：猫咪甜品屋 -->
       <div id="sub-play-cafe" class="hidden">
-        <div class="card">
+        <div class="card card-tight">
           <table class="quiz-header-table">
             <tr>
               <td><span id="ui-cafe-title" class="paw-progress">猫咪甜品屋</span></td>
@@ -338,7 +315,7 @@
 
       <!-- 子页 D：翻翻乐记忆配对 -->
       <div id="sub-play-memory" class="hidden">
-        <div class="card">
+        <div class="card card-tight">
           <table class="quiz-header-table">
             <tr>
               <td><span id="ui-mem-title" class="paw-progress">猫爪翻翻乐</span></td>
@@ -349,15 +326,15 @@
           </table>
           <div id="ui-mem-guide" class="quiz-guide" style="text-align:center;"></div>
           <div id="ui-mem-grid"></div>
-          <div id="ui-mem-feedback" class="feedback-box hidden">
+          <div id="ui-mem-feedback" class="feedback-box hidden" onclick="MeowApp.handleBottomNext()">
             <div id="ui-mem-fb-title" class="feedback-title" style="text-align:center;"></div>
           </div>
         </div>
       </div>
 
-      <!-- 子页 E：公主手链穿珠子找规律 -->
+      <!-- 子页 E：穿珠子找规律 -->
       <div id="sub-play-pattern" class="hidden">
-        <div class="card">
+        <div class="card card-tight">
           <table class="quiz-header-table">
             <tr>
               <td><span id="ui-pat-title" class="paw-progress">珍珠找规律</span></td>
@@ -387,7 +364,7 @@
 
       <!-- 子页 F：滴答小闹钟 -->
       <div id="sub-play-clock" class="hidden">
-        <div class="card">
+        <div class="card card-tight">
           <table class="quiz-header-table">
             <tr>
               <td><span id="ui-clk-title" class="paw-progress">滴答小闹钟</span></td>
@@ -416,169 +393,187 @@
           </div>
         </div>
       </div>
+    </div>
 
-      <!-- 子页 G：童话故事书目录 -->
-      <div id="sub-play-story-menu" class="hidden">
-        <div class="card">
-          <table class="quiz-header-table">
+    <!-- ==================== 视图 3：小花园（15 种花 · 零滚屏翻页） ==================== -->
+    <div id="view-garden" class="hidden">
+      <table class="subtab-table">
+        <tr>
+          <td style="width: 50%;"><button id="garden-tab-plant" class="btn diff-btn" onclick="MeowApp.setGardenSub('plant')">种花浇水</button></td>
+          <td style="width: 50%;"><button id="garden-tab-album" class="btn diff-btn" onclick="MeowApp.setGardenSub('album')">15花图鉴</button></td>
+        </tr>
+      </table>
+
+      <!-- 子页 A：种花浇水（左右翻选 15 种花） -->
+      <div id="sub-garden-plant">
+        <div class="card garden-card">
+          <table class="top-table">
             <tr>
-              <td><span id="ui-story-menu-title" class="card-title" style="border:none;margin:0;padding:0;">魔法童话屋</span></td>
-              <td style="text-align: right;"><button class="btn btn-sm" onclick="MeowApp.exitPlaySub()" id="btn-story-menu-exit">退出</button></td>
+              <td id="ui-garden-seed-pos" class="garden-flower-name">粉色玫瑰 (1/15)</td>
+              <td id="ui-garden-water" class="garden-water-num" style="text-align: right;">魔法水滴：3 滴</td>
             </tr>
           </table>
-          <div id="ui-story-list" style="margin-top: 10px;"></div>
+
+          <div id="ui-garden-pot" class="garden-pot-box"></div>
+          <div id="ui-garden-stage-text" class="garden-stage-text"></div>
+
+          <div style="margin-top: 14px;">
+            <button id="btn-garden-water" class="btn btn-primary btn-full home-big-btn" onclick="MeowApp.waterGarden()">浇 1 滴水</button>
+          </div>
+          <div id="ui-garden-place-wrap" class="hidden" style="margin-top: 12px;">
+            <button id="btn-garden-place" class="btn btn-full" onclick="MeowApp.placeCurrentFlower()">摆进小猫窝</button>
+          </div>
+
+          <!-- 左右切换 15 种花种（零滚动） -->
+          <table class="pager-table" style="margin-top: 16px;">
+            <tr>
+              <td><button id="btn-seed-prev" class="btn pager-btn" onclick="MeowApp.stepSeed(-1)">◀ 上一朵</button></td>
+              <td id="ui-seed-page" class="pager-info">1 / 15</td>
+              <td><button id="btn-seed-next" class="btn pager-btn" onclick="MeowApp.stepSeed(1)">下一朵 ▶</button></td>
+            </tr>
+          </table>
         </div>
       </div>
 
-      <!-- 子页 H：童话绘本阅读与解谜 -->
-      <div id="sub-play-story-read" class="hidden">
-        <div class="card">
-          <table class="quiz-header-table">
+      <!-- 子页 B：15 花图鉴（每页 6 朵 · 点按翻页） -->
+      <div id="sub-garden-album" class="hidden">
+        <div class="card card-tight">
+          <div id="ui-garden-album"></div>
+          <table class="pager-table" style="margin-top: 12px;">
             <tr>
-              <td><span id="ui-story-book-title" class="paw-progress"></span></td>
-              <td style="text-align: right;">
-                <span id="ui-story-page-num" class="quiz-streak-text"></span>
-                <button class="btn btn-sm" onclick="MeowApp.openStoryMenu()" id="btn-story-read-exit">退出</button>
-              </td>
+              <td><button id="btn-galbum-prev" class="btn pager-btn" onclick="MeowApp.turnPage('gardenAlbum', -1)">◀ 上一页</button></td>
+              <td id="ui-galbum-page" class="pager-info">1 / 3</td>
+              <td><button id="btn-galbum-next" class="btn pager-btn" onclick="MeowApp.turnPage('gardenAlbum', 1)">下一页 ▶</button></td>
             </tr>
           </table>
-          <div id="ui-story-illus" class="story-page-illus"></div>
-          <div class="story-text-box">
-            <div id="ui-story-py" class="story-py"></div>
-            <div id="ui-story-body" class="story-body"></div>
-          </div>
-
-          <div id="ui-story-puzzle" class="hidden">
-            <div id="ui-story-pz-guide" class="quiz-guide" style="text-align:center;"></div>
-            <table class="options-table">
-              <tr>
-                <td><button id="st-opt-0" class="opt-btn opt-btn-word" onclick="MeowApp.answerStoryPuzzle(0)"></button></td>
-                <td><button id="st-opt-1" class="opt-btn opt-btn-word" onclick="MeowApp.answerStoryPuzzle(1)"></button></td>
-              </tr>
-              <tr>
-                <td><button id="st-opt-2" class="opt-btn opt-btn-word" onclick="MeowApp.answerStoryPuzzle(2)"></button></td>
-                <td><button id="st-opt-3" class="opt-btn opt-btn-word" onclick="MeowApp.answerStoryPuzzle(3)"></button></td>
-              </tr>
-            </table>
-          </div>
-
-          <div id="ui-story-feedback" class="feedback-box hidden">
-            <div id="ui-story-fb-title" class="feedback-title" style="text-align:center;"></div>
-          </div>
         </div>
       </div>
     </div>
 
-    <!-- ==================== 视图 3：梦幻街（零食 / 公主衣橱 / 魔法花园） ==================== -->
-    <div id="view-shop" class="hidden">
-      <table class="subtab-table">
+    <!-- ==================== 视图 4：更多（零食 / 衣橱 / 战绩 / 设置与重置 · 零滚屏） ==================== -->
+    <div id="view-more" class="hidden">
+      <table class="subtab-table subtab-4">
         <tr>
-          <td><button id="shop-tab-snacks" class="btn diff-btn" onclick="MeowApp.setShopSub('snacks')">美味零食</button></td>
-          <td><button id="shop-tab-wardrobe" class="btn diff-btn" onclick="MeowApp.setShopSub('wardrobe')">公主衣橱</button></td>
-          <td><button id="shop-tab-garden" class="btn diff-btn" onclick="MeowApp.setShopSub('garden')">魔法花园</button></td>
+          <td><button id="more-tab-snacks" class="btn diff-btn" onclick="MeowApp.setMoreSub('snacks')">零食</button></td>
+          <td><button id="more-tab-wardrobe" class="btn diff-btn" onclick="MeowApp.setMoreSub('wardrobe')">衣橱</button></td>
+          <td><button id="more-tab-stats" class="btn diff-btn" onclick="MeowApp.setMoreSub('stats')">战绩</button></td>
+          <td><button id="more-tab-settings" class="btn diff-btn" onclick="MeowApp.setMoreSub('settings')">设置</button></td>
         </tr>
       </table>
 
-      <div id="sub-shop-snacks">
-        <div class="card">
-          <div id="lbl-shop-food-title" class="card-title">★ 美味猫零食</div>
+      <!-- 子页 1：美味零食（4 项一屏） -->
+      <div id="sub-more-snacks">
+        <div class="card card-tight">
           <div id="ui-shop-foods"></div>
         </div>
       </div>
 
-      <div id="sub-shop-wardrobe" class="hidden">
-        <div class="card">
-          <div id="lbl-shop-gear-title" class="card-title">♥ 22 款梦幻衣橱与猫窝家具</div>
+      <!-- 子页 2：22 件公主衣橱（每页 4 件 · 点按翻页） -->
+      <div id="sub-more-wardrobe" class="hidden">
+        <div class="card card-tight">
           <div id="ui-shop-gears"></div>
+          <table class="pager-table" style="margin-top: 12px;">
+            <tr>
+              <td><button id="btn-gear-prev" class="btn pager-btn" onclick="MeowApp.turnPage('wardrobe', -1)">◀ 上一页</button></td>
+              <td id="ui-gear-page" class="pager-info">1 / 6</td>
+              <td><button id="btn-gear-next" class="btn pager-btn" onclick="MeowApp.turnPage('wardrobe', 1)">下一页 ▶</button></td>
+            </tr>
+          </table>
         </div>
       </div>
 
-      <div id="sub-shop-garden" class="hidden">
-        <div class="card">
-          <div id="lbl-garden-title" class="card-title">★ 魔法小花园</div>
-          <div id="ui-garden-water" class="daily-goal-text" style="text-align:center;"></div>
-          <div id="ui-garden-pot" class="garden-pot-box"></div>
-          <div id="ui-garden-stage-text" class="quiz-guide" style="text-align:center;"></div>
-          <div id="ui-garden-tip" class="feedback-box hidden" style="margin-bottom: 12px;">
-            <div id="ui-garden-tip-py" class="speech-pinyin"></div>
-            <div id="ui-garden-tip-txt" class="feedback-detail"></div>
+      <!-- 子页 3：战绩与图鉴（二级切换，零滚屏） -->
+      <div id="sub-more-stats" class="hidden">
+        <table class="subtab-table" style="margin-bottom: 10px;">
+          <tr>
+            <td style="width: 50%;"><button id="stats-sub-summary" class="btn btn-sm btn-full" onclick="MeowApp.setStatsSub('summary')">战绩与勋章</button></td>
+            <td style="width: 50%;"><button id="stats-sub-albums" class="btn btn-sm btn-full" onclick="MeowApp.setStatsSub('albums')">闺蜜与甜品</button></td>
+          </tr>
+        </table>
+
+        <!-- 战绩 + 勋章翻页 -->
+        <div id="panel-stats-summary" class="card card-tight">
+          <table class="stat-grid-4">
+            <tr>
+              <td><span id="stat-total-correct" class="stat-num">0</span><span id="lbl-stat-total" class="stat-label">总答对</span></td>
+              <td><span id="stat-today-correct" class="stat-num">0</span><span id="lbl-stat-today" class="stat-label">今日</span></td>
+              <td><span id="stat-mastered" class="stat-num">0</span><span id="lbl-stat-mastered" class="stat-label">掌握词</span></td>
+              <td><span id="stat-badge-count" class="stat-num">0/12</span><span id="lbl-stat-badge" class="stat-label">勋章</span></td>
+            </tr>
+          </table>
+          <div id="ui-badges-wall" style="margin-top: 12px;"></div>
+          <table class="pager-table" style="margin-top: 10px;">
+            <tr>
+              <td><button id="btn-badge-prev" class="btn pager-btn" onclick="MeowApp.turnPage('badges', -1)">◀ 上一页</button></td>
+              <td id="ui-badge-page" class="pager-info">1 / 2</td>
+              <td><button id="btn-badge-next" class="btn pager-btn" onclick="MeowApp.turnPage('badges', 1)">下一页 ▶</button></td>
+            </tr>
+          </table>
+        </div>
+
+        <!-- 动物闺蜜 + 甜品图鉴翻页 -->
+        <div id="panel-stats-albums" class="card card-tight hidden">
+          <div id="ui-friends-album"></div>
+          <div id="lbl-desserts-title" class="section-mini-title">甜品图鉴</div>
+          <div id="ui-desserts-album"></div>
+          <table class="pager-table" style="margin-top: 10px;">
+            <tr>
+              <td><button id="btn-dessert-prev" class="btn pager-btn" onclick="MeowApp.turnPage('desserts', -1)">◀ 上一页</button></td>
+              <td id="ui-dessert-page" class="pager-info">1 / 2</td>
+              <td><button id="btn-dessert-next" class="btn pager-btn" onclick="MeowApp.turnPage('desserts', 1)">下一页 ▶</button></td>
+            </tr>
+          </table>
+        </div>
+      </div>
+
+      <!-- 子页 4：设置与数据重置（二级切换，一屏零滚屏） -->
+      <div id="sub-more-settings" class="hidden">
+        <table class="subtab-table" style="margin-bottom: 10px;">
+          <tr>
+            <td style="width: 34%;"><button id="set-sub-general" class="btn btn-sm btn-full" onclick="MeowApp.setSettingsSub('general')">护眼与重置</button></td>
+            <td style="width: 33%;"><button id="set-sub-packs" class="btn btn-sm btn-full" onclick="MeowApp.setSettingsSub('packs')">题库开关</button></td>
+            <td style="width: 33%;"><button id="set-sub-names" class="btn btn-sm btn-full" onclick="MeowApp.setSettingsSub('names')">小猫改名</button></td>
+          </tr>
+        </table>
+
+        <!-- 护眼、语言、家长奖励与数据重置 -->
+        <div id="panel-set-general" class="card">
+          <div style="margin-bottom: 14px;">
+            <button id="btn-parent-lang" class="btn btn-full" onclick="MeowApp.toggleLang()">语言：切换英文 (English)</button>
           </div>
-          <button id="btn-garden-water" class="btn btn-primary btn-full" onclick="MeowApp.waterGarden()">浇一滴水</button>
-          <div id="lbl-garden-seed-title" style="font-size: 25px; font-weight: bold; margin: 14px 0 6px 0; text-align:center;">♥ 换一颗新种子种植</div>
-          <div id="ui-garden-seeds" style="text-align: center;"></div>
+          <div id="lbl-parent-eye" class="setting-label">护眼休息提醒：</div>
+          <table class="diff-table" style="margin-bottom: 16px;">
+            <tr>
+              <td><button id="eye-opt-15" class="btn diff-btn" onclick="MeowApp.setEyeRest(15)">15分钟</button></td>
+              <td><button id="eye-opt-20" class="btn diff-btn" onclick="MeowApp.setEyeRest(20)">20分钟</button></td>
+              <td><button id="eye-opt-0" class="btn diff-btn" onclick="MeowApp.setEyeRest(0)">关闭</button></td>
+            </tr>
+          </table>
+          <div style="margin-bottom: 16px;">
+            <button id="btn-parent-gift" class="btn btn-full" onclick="MeowApp.openParentLock('gift')">家长奖 10 鱼干</button>
+          </div>
+          <div class="reset-box">
+            <div id="lbl-reset-hint" class="reset-hint">重置会清空鱼干、等级、装扮、花朵与答题记录（需家长验证）</div>
+            <button id="btn-parent-reset" class="btn btn-primary btn-full" onclick="MeowApp.openParentLock('reset')">重置全部数据</button>
+          </div>
         </div>
 
-        <div class="card">
-          <div id="lbl-garden-album-title" class="card-title">★ 我的植物图鉴</div>
-          <div id="ui-garden-album"></div>
+        <!-- 题库包管理（每页 4 个翻页） -->
+        <div id="panel-set-packs" class="card card-tight hidden">
+          <div id="ui-packs-list"></div>
+          <table class="pager-table" style="margin-top: 10px;">
+            <tr>
+              <td><button id="btn-pack-prev" class="btn pager-btn" onclick="MeowApp.turnPage('packs', -1)">◀ 上一页</button></td>
+              <td id="ui-pack-page" class="pager-info">1 / 2</td>
+              <td><button id="btn-pack-next" class="btn pager-btn" onclick="MeowApp.turnPage('packs', 1)">下一页 ▶</button></td>
+            </tr>
+          </table>
         </div>
-      </div>
-    </div>
 
-    <!-- ==================== 视图 4：成长录、纪念册、题库包 & 家长设置 ==================== -->
-    <div id="view-stats" class="hidden">
-      <div class="card">
-        <div id="lbl-stats-title" class="card-title">★ 小朋友成长档案</div>
-        <table class="stat-grid">
-          <tr>
-            <td><span id="stat-total-correct" class="stat-num">0</span><span id="lbl-stat-total" class="stat-label">累计答对题数</span></td>
-            <td><span id="stat-today-correct" class="stat-num">0</span><span id="lbl-stat-today" class="stat-label">今日答对</span></td>
-          </tr>
-          <tr>
-            <td><span id="stat-py-master" class="stat-num">0</span><span id="lbl-stat-py" class="stat-label">已掌握拼音/汉语</span></td>
-            <td><span id="stat-wd-master" class="stat-num">0</span><span id="lbl-stat-wd" class="stat-label">已掌握英语单词</span></td>
-          </tr>
-          <tr>
-            <td><span id="stat-math-correct" class="stat-num">0</span><span id="lbl-stat-math" class="stat-label">口算答对题数</span></td>
-            <td><span id="stat-badge-count" class="stat-num">0/12</span><span id="lbl-stat-badge" class="stat-label">已解锁荣誉勋章</span></td>
-          </tr>
-        </table>
-      </div>
-
-      <div class="card">
-        <div id="lbl-friends-title" class="card-title">♥ 好朋友纪念册 &amp; 甜品食谱</div>
-        <div id="lbl-friends-sub" class="parent-hint-text"></div>
-        <div id="ui-friends-album"></div>
-        <div id="lbl-desserts-title" style="font-size: 27px; font-weight: bold; margin: 14px 0 8px 0;"></div>
-        <div id="ui-desserts-album"></div>
-      </div>
-
-      <div class="card">
-        <div id="lbl-badges-title" class="card-title">★ 12 枚荣誉勋章墙</div>
-        <div id="ui-badges-wall"></div>
-      </div>
-
-      <div class="card">
-        <div id="lbl-packs-title" class="card-title">★ 题库包管理</div>
-        <div id="lbl-packs-hint" class="parent-hint-text"></div>
-        <div id="ui-packs-list"></div>
-      </div>
-
-      <div class="card">
-        <div id="lbl-rename-title" class="card-title">♥ 给小猫挑一个可爱的名字</div>
-        <div id="ui-name-choices" style="text-align: center;"></div>
-      </div>
-
-      <div class="card">
-        <div id="lbl-parent-title" class="card-title">[家长专区] 语言、护眼与防误触设置</div>
-        <div id="lbl-parent-hint" class="parent-hint-text"></div>
-        <div style="margin-bottom: 12px;">
-          <button id="btn-parent-lang" class="btn btn-sm btn-full" onclick="MeowApp.toggleLang()">切换英文界面 (Switch to English)</button>
+        <!-- 小猫改名（10 个大字名字一屏全显） -->
+        <div id="panel-set-names" class="card hidden">
+          <div id="ui-name-choices" class="name-grid-wrap"></div>
         </div>
-        <div id="lbl-parent-eye" class="parent-hint-text" style="font-weight:bold; margin-bottom:6px;">护眼休息提醒时长：</div>
-        <table class="diff-table" style="margin-bottom: 14px;">
-          <tr>
-            <td><button id="eye-opt-15" class="btn diff-btn" onclick="MeowApp.setEyeRest(15)">15分钟(推荐)</button></td>
-            <td><button id="eye-opt-20" class="btn diff-btn" onclick="MeowApp.setEyeRest(20)">20分钟</button></td>
-            <td><button id="eye-opt-0" class="btn diff-btn" onclick="MeowApp.setEyeRest(0)">关闭提醒</button></td>
-          </tr>
-        </table>
-        <table class="action-table">
-          <tr>
-            <td><button id="btn-parent-gift" class="btn btn-sm btn-full" onclick="MeowApp.openParentLock('gift')">家长奖 10 鱼干</button></td>
-            <td><button id="btn-parent-reset" class="btn btn-sm btn-full" onclick="MeowApp.openParentLock('reset')">重置游戏存档</button></td>
-          </tr>
-        </table>
       </div>
     </div>
   </div>
@@ -589,9 +584,9 @@
       <table class="nav-table">
         <tr>
           <td><button id="nav-home" class="nav-btn nav-btn-active" onclick="MeowApp.goTab('home')">小猫窝</button></td>
-          <td><button id="nav-play" class="nav-btn" onclick="MeowApp.goTab('play')">游乐园</button></td>
-          <td><button id="nav-shop" class="nav-btn" onclick="MeowApp.goTab('shop')">梦幻街</button></td>
-          <td><button id="nav-stats" class="nav-btn" onclick="MeowApp.goTab('stats')">成长录</button></td>
+          <td><button id="nav-play" class="nav-btn" onclick="MeowApp.goTab('play')">去答题</button></td>
+          <td><button id="nav-garden" class="nav-btn" onclick="MeowApp.goTab('garden')">小花园</button></td>
+          <td><button id="nav-more" class="nav-btn" onclick="MeowApp.goTab('more')">更多</button></td>
         </tr>
       </table>
     </div>
@@ -604,27 +599,27 @@
   <!-- 温柔护眼防沉迷弹窗 -->
   <div id="eye-rest-modal" class="modal-mask hidden">
     <div class="modal-card">
-      <div id="eye-title" style="font-size: 38px; font-weight: bold; margin-bottom: 8px;">小猫揉眼睛打哈欠啦~</div>
-      <div id="eye-cat-svg" class="cat-canvas"></div>
+      <div id="eye-title" class="modal-title">小猫揉眼睛啦~</div>
+      <div id="eye-cat-svg" class="cat-canvas cat-canvas-sm"></div>
       <div class="speech-bubble" style="margin-top:8px;">
         <div id="eye-py" class="speech-pinyin"></div>
-        <div id="eye-cn" class="speech-cn" style="font-size: 28px;"></div>
+        <div id="eye-cn" class="speech-cn"></div>
       </div>
       <div style="margin-top: 14px;">
-        <button id="eye-tuck-btn" class="btn btn-primary btn-full" onclick="MeowApp.confirmEyeRest()">帮小猫盖被子休息</button>
+        <button id="eye-tuck-btn" class="btn btn-primary btn-full" onclick="MeowApp.confirmEyeRest()">盖被子休息眼睛</button>
       </div>
-      <div style="margin-top: 10px;">
-        <button id="eye-snooze-btn" class="btn btn-sm" onclick="MeowApp.openParentLock('snooze_eye')">家长解锁再玩一会</button>
+      <div style="margin-top: 12px;">
+        <button id="eye-snooze-btn" class="btn btn-sm" onclick="MeowApp.openParentLock('snooze_eye')">家长解锁再玩</button>
       </div>
     </div>
   </div>
 
-  <!-- 家长防误触算术锁弹窗 -->
+  <!-- 家长防误触乘法锁弹窗 -->
   <div id="parent-modal" class="modal-mask hidden">
     <div class="modal-card">
-      <div id="pm-title" style="font-size: 38px; font-weight: bold; margin-bottom: 10px;">[家长验证]</div>
-      <div id="pm-desc" style="font-size: 26px; margin-bottom: 14px;"></div>
-      <div id="pm-question" style="font-size: 62px; font-weight: bold; margin: 14px 0;">7 × 8 = ?</div>
+      <div id="pm-title" class="modal-title">家长验证</div>
+      <div id="pm-desc" class="modal-desc"></div>
+      <div id="pm-question" class="modal-math">7 × 8 = ?</div>
       <table class="options-table">
         <tr>
           <td><button id="pm-opt-0" class="opt-btn" onclick="MeowApp.checkParentAnswer(0)"></button></td>
@@ -636,7 +631,7 @@
         </tr>
       </table>
       <div style="margin-top: 14px;">
-        <button id="pm-cancel" class="btn btn-sm" onclick="MeowApp.closeParentLock()">取消返回</button>
+        <button id="pm-cancel" class="btn btn-sm" onclick="MeowApp.closeParentLock()">取消</button>
       </div>
     </div>
   </div>
@@ -652,8 +647,8 @@
   <script src="./packs/kids_life_science.js"></script>
   <script src="./packs/custom_pack_sample.js"></script>
   <script src="./packs/user_custom.js"></script>
-  <script src="./questions.js"></script>
   <script src="./minigames.js"></script>
+  <script src="./questions.js"></script>
   <script src="./app.js"></script>
 </body>
 </html>

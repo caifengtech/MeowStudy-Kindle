@@ -82,7 +82,7 @@ window.MeowArt = (function () {
 
   // 生成电子宠物小猫 SVG
   // mood: 'happy' | 'eat' | 'hungry' | 'sleepy' | 'cheer' | 'encourage' | 'pet' | 'bath' | 'brush' | 'tuck'
-  function renderCatSVG(mood, level, worn, guestId) {
+  function renderCatSVG(mood, level, worn, guestId, placedFlower) {
     worn = worn || {};
     level = level || 1;
     mood = mood || "happy";
@@ -390,6 +390,19 @@ window.MeowArt = (function () {
       parts.push('<g transform="translate(216, 184)"><circle cx="20" cy="20" r="17" fill="#FFF" stroke="#000" stroke-width="3"/><path d="M7,14 Q20,8 33,16 M6,24 Q20,18 34,26" fill="none" stroke="#000" stroke-width="2"/></g>');
     }
 
+    // 窗台/角落展示小朋友种出的盛开花朵
+    if (placedFlower) {
+      var fx = (worn.trophy || worn.yarn) ? 206 : 204;
+      var fy = (worn.trophy || worn.yarn) ? 102 : 158;
+      parts.push('<g transform="translate(' + fx + ', ' + fy + ') scale(0.46)">');
+      if (worn.trophy || worn.yarn) {
+        parts.push('<line x1="20" y1="145" x2="140" y2="145" stroke="#000" stroke-width="6" stroke-linecap="round"/>');
+      }
+      parts.push(getFlowerPotAndStem(3));
+      parts.push(getFlowerBloomPaths(placedFlower));
+      parts.push('</g>');
+    }
+
     parts.push('</svg>');
     return parts.join('');
   }
@@ -427,13 +440,11 @@ window.MeowArt = (function () {
     return renderIllustration("butterfly");
   }
 
-  // 魔法花园植物 4 阶段 SVG（0:种子, 1:嫩芽, 2:花苞, 3:盛开）
-  function renderFlowerSVG(flowerId, stage) {
-    var parts = ['<svg viewBox="0 0 160 150" xmlns="http://www.w3.org/2000/svg">'];
-    // 花盆
+  // 花盆与茎叶（供 15 种花朵和猫窝摆件共用）
+  function getFlowerPotAndStem(stage) {
+    var parts = [];
     parts.push('<polygon points="44,104 116,104 106,142 54,142" fill="#FFF" stroke="#000" stroke-width="4" stroke-linejoin="round"/>');
     parts.push('<rect x="38" y="94" width="84" height="14" rx="5" fill="#EAEAEA" stroke="#000" stroke-width="4"/>');
-
     if (stage === 0) {
       parts.push('<ellipse cx="80" cy="84" rx="10" ry="7" fill="#000"/>');
       parts.push('<path d="M76,78 Q80,68 86,74" fill="none" stroke="#000" stroke-width="2.5"/>');
@@ -447,32 +458,123 @@ window.MeowArt = (function () {
       parts.push('<ellipse cx="96" cy="72" rx="14" ry="7" transform="rotate(25 96 72)" fill="#FFF" stroke="#000" stroke-width="3"/>');
       parts.push('<ellipse cx="80" cy="40" rx="14" ry="18" fill="#EAEAEA" stroke="#000" stroke-width="3.5"/>');
     } else {
-      parts.push('<line x1="80" y1="94" x2="80" y2="52" stroke="#000" stroke-width="4.5"/>');
-      parts.push('<ellipse cx="63" cy="74" rx="14" ry="7" transform="rotate(-25 63 74)" fill="#FFF" stroke="#000" stroke-width="3"/>');
-      parts.push('<ellipse cx="97" cy="74" rx="14" ry="7" transform="rotate(25 97 74)" fill="#FFF" stroke="#000" stroke-width="3"/>');
-      if (flowerId === "sunflower") {
-        for (var a = 0; a < 8; a++) {
-          var rad = (a * 45) * Math.PI / 180;
-          var px = Math.round(80 + Math.cos(rad) * 20);
-          var py = Math.round(38 + Math.sin(rad) * 20);
-          parts.push('<circle cx="' + px + '" cy="' + py + '" r="8" fill="#FFF" stroke="#000" stroke-width="2.5"/>');
-        }
-        parts.push('<circle cx="80" cy="38" r="14" fill="#000"/>');
-      } else if (flowerId === "tulip") {
-        parts.push('<path d="M58,24 Q64,54 80,54 Q96,54 102,24 L90,34 L80,20 L70,34 Z" fill="#FFF" stroke="#000" stroke-width="3.5" stroke-linejoin="round"/>');
-      } else if (flowerId === "lily") {
-        parts.push('<path d="M80,26 Q62,28 56,52" fill="none" stroke="#000" stroke-width="3"/>');
-        parts.push('<path d="M50,48 L66,48 L58,64 Z" fill="#FFF" stroke="#000" stroke-width="3"/>');
-        parts.push('<path d="M80,32 Q98,34 104,56" fill="none" stroke="#000" stroke-width="3"/>');
-        parts.push('<path d="M94,52 L110,52 L102,68 Z" fill="#FFF" stroke="#000" stroke-width="3"/>');
-      } else if (flowerId === "strawberry") {
-        parts.push('<path d="M64,34 C64,22 96,22 96,34 C96,50 86,62 80,62 C74,62 64,50 64,34 Z" fill="#FFF" stroke="#000" stroke-width="3.5"/>');
-        parts.push('<circle cx="74" cy="38" r="2" fill="#000"/><circle cx="86" cy="38" r="2" fill="#000"/><circle cx="80" cy="48" r="2" fill="#000"/>');
-      } else {
-        // rose 玫瑰
-        parts.push('<circle cx="80" cy="38" r="22" fill="#FFF" stroke="#000" stroke-width="3.5"/>');
-        parts.push('<path d="M70,36 Q80,24 90,36 Q88,48 74,46 Q68,38 78,34" fill="none" stroke="#000" stroke-width="3"/>');
+      parts.push('<line x1="80" y1="94" x2="80" y2="54" stroke="#000" stroke-width="4.5"/>');
+      parts.push('<ellipse cx="63" cy="76" rx="14" ry="7" transform="rotate(-25 63 76)" fill="#FFF" stroke="#000" stroke-width="3"/>');
+      parts.push('<ellipse cx="97" cy="76" rx="14" ry="7" transform="rotate(25 97 76)" fill="#FFF" stroke="#000" stroke-width="3"/>');
+    }
+    return parts.join('');
+  }
+
+  // 15 种盛开花头高清黑白线稿
+  function getFlowerBloomPaths(flowerId) {
+    var p = [];
+    var a, rad, px, py;
+    if (flowerId === "sunflower") {
+      for (a = 0; a < 8; a++) {
+        rad = (a * 45) * Math.PI / 180;
+        px = Math.round(80 + Math.cos(rad) * 20);
+        py = Math.round(38 + Math.sin(rad) * 20);
+        p.push('<circle cx="' + px + '" cy="' + py + '" r="8" fill="#FFF" stroke="#000" stroke-width="2.5"/>');
       }
+      p.push('<circle cx="80" cy="38" r="14" fill="#000"/>');
+    } else if (flowerId === "tulip") {
+      p.push('<path d="M58,24 Q64,56 80,56 Q96,56 102,24 L90,36 L80,18 L70,36 Z" fill="#FFF" stroke="#000" stroke-width="3.5" stroke-linejoin="round"/>');
+    } else if (flowerId === "lily") {
+      p.push('<path d="M80,24 Q60,26 54,50" fill="none" stroke="#000" stroke-width="3"/>');
+      p.push('<path d="M46,48 L64,48 L55,64 Z" fill="#FFF" stroke="#000" stroke-width="3"/>');
+      p.push('<path d="M80,30 Q100,32 106,54" fill="none" stroke="#000" stroke-width="3"/>');
+      p.push('<path d="M96,52 L114,52 L105,68 Z" fill="#FFF" stroke="#000" stroke-width="3"/>');
+    } else if (flowerId === "strawberry") {
+      p.push('<path d="M64,32 C64,20 96,20 96,32 C96,50 86,62 80,62 C74,62 64,50 64,32 Z" fill="#FFF" stroke="#000" stroke-width="3.5"/>');
+      p.push('<polygon points="68,26 80,18 92,26 80,30" fill="#000"/>');
+      p.push('<circle cx="74" cy="38" r="2.2" fill="#000"/><circle cx="86" cy="38" r="2.2" fill="#000"/><circle cx="80" cy="49" r="2.2" fill="#000"/>');
+    } else if (flowerId === "sakura") {
+      // 樱花：5 瓣带缺口花瓣
+      for (a = 0; a < 5; a++) {
+        var deg = a * 72 - 90;
+        p.push('<g transform="rotate(' + deg + ' 80 38)"><path d="M80,38 C72,26 70,14 77,12 L80,17 L83,12 C90,14 88,26 80,38 Z" fill="#FFF" stroke="#000" stroke-width="2.6"/></g>');
+      }
+      p.push('<circle cx="80" cy="38" r="6" fill="#000"/>');
+    } else if (flowerId === "lotus") {
+      // 荷花：多层尖瓣
+      p.push('<ellipse cx="56" cy="44" rx="14" ry="8" transform="rotate(-30 56 44)" fill="#EAEAEA" stroke="#000" stroke-width="2.8"/>');
+      p.push('<ellipse cx="104" cy="44" rx="14" ry="8" transform="rotate(30 104 44)" fill="#EAEAEA" stroke="#000" stroke-width="2.8"/>');
+      p.push('<path d="M66,48 Q64,22 80,14 Q96,22 94,48 Z" fill="#FFF" stroke="#000" stroke-width="3.2"/>');
+      p.push('<path d="M56,48 Q66,30 80,32 Q94,30 104,48 Q80,58 56,48 Z" fill="#FFF" stroke="#000" stroke-width="3.2"/>');
+      p.push('<circle cx="80" cy="38" r="5" fill="#000"/>');
+    } else if (flowerId === "carnation") {
+      // 康乃馨：波浪锯齿层瓣
+      p.push('<polygon points="54,44 58,28 66,34 72,20 80,28 88,20 94,34 102,28 106,44 96,54 64,54" fill="#FFF" stroke="#000" stroke-width="3.2" stroke-linejoin="round"/>');
+      p.push('<path d="M64,42 Q72,34 80,42 Q88,34 96,42" fill="none" stroke="#000" stroke-width="2.5"/>');
+      p.push('<path d="M70,54 Q80,62 90,54" fill="#000"/>');
+    } else if (flowerId === "morningglory") {
+      // 牵牛花：大喇叭圆盘+星形花心
+      p.push('<circle cx="80" cy="36" r="24" fill="#FFF" stroke="#000" stroke-width="3.5"/>');
+      p.push('<polygon points="80,18 85,31 98,32 88,40 91,52 80,45 69,52 72,40 62,32 75,31" fill="#EAEAEA" stroke="#000" stroke-width="2.4"/>');
+      p.push('<circle cx="80" cy="36" r="5" fill="#000"/>');
+    } else if (flowerId === "lavender") {
+      // 薰衣草：穗状花串
+      p.push('<line x1="80" y1="58" x2="80" y2="16" stroke="#000" stroke-width="3.5"/>');
+      var ly = [22, 30, 38, 46];
+      for (a = 0; a < ly.length; a++) {
+        p.push('<ellipse cx="71" cy="' + ly[a] + '" rx="7" ry="4.5" transform="rotate(-25 71 ' + ly[a] + ')" fill="#000"/>');
+        p.push('<ellipse cx="89" cy="' + ly[a] + '" rx="7" ry="4.5" transform="rotate(25 89 ' + ly[a] + ')" fill="#000"/>');
+      }
+      p.push('<ellipse cx="80" cy="14" rx="5" ry="7" fill="#000"/>');
+    } else if (flowerId === "daisy") {
+      // 小雏菊：10 枚放射细花瓣 + 空心白芯
+      for (a = 0; a < 10; a++) {
+        p.push('<ellipse cx="80" cy="20" rx="4.5" ry="12" transform="rotate(' + (a * 36) + ' 80 38)" fill="#FFF" stroke="#000" stroke-width="2.4"/>');
+      }
+      p.push('<circle cx="80" cy="38" r="9" fill="#EAEAEA" stroke="#000" stroke-width="3"/>');
+    } else if (flowerId === "hyacinth") {
+      // 风信子：宝塔圆花簇
+      var hPts = [[80,16],[70,26],[90,26],[64,37],[80,35],[96,37],[68,48],[80,48],[92,48]];
+      for (a = 0; a < hPts.length; a++) {
+        p.push('<circle cx="' + hPts[a][0] + '" cy="' + hPts[a][1] + '" r="8" fill="#FFF" stroke="#000" stroke-width="2.6"/>');
+        p.push('<circle cx="' + hPts[a][0] + '" cy="' + hPts[a][1] + '" r="2.2" fill="#000"/>');
+      }
+    } else if (flowerId === "hydrangea") {
+      // 绣球花：7 朵紧簇大花团
+      var dPts = [[80,38],[80,20],[96,29],[96,47],[80,55],[64,47],[64,29]];
+      for (a = 0; a < dPts.length; a++) {
+        p.push('<rect x="' + (dPts[a][0] - 8) + '" y="' + (dPts[a][1] - 8) + '" width="16" height="16" rx="5" transform="rotate(45 ' + dPts[a][0] + ' ' + dPts[a][1] + ')" fill="#FFF" stroke="#000" stroke-width="2.5"/>');
+        p.push('<circle cx="' + dPts[a][0] + '" cy="' + dPts[a][1] + '" r="2" fill="#000"/>');
+      }
+    } else if (flowerId === "osmanthus") {
+      // 桂花：枝头多朵精致四瓣十字小花
+      p.push('<path d="M80,56 Q68,40 60,26 M80,52 Q94,38 102,24" fill="none" stroke="#000" stroke-width="3"/>');
+      var oPts = [[62,28],[80,22],[98,26],[70,40],[92,40]];
+      for (a = 0; a < oPts.length; a++) {
+        var ox = oPts[a][0], oy = oPts[a][1];
+        p.push('<circle cx="' + ox + '" cy="' + (oy - 5) + '" r="4.5" fill="#FFF" stroke="#000" stroke-width="2"/>');
+        p.push('<circle cx="' + ox + '" cy="' + (oy + 5) + '" r="4.5" fill="#FFF" stroke="#000" stroke-width="2"/>');
+        p.push('<circle cx="' + (ox - 5) + '" cy="' + oy + '" r="4.5" fill="#FFF" stroke="#000" stroke-width="2"/>');
+        p.push('<circle cx="' + (ox + 5) + '" cy="' + oy + '" r="4.5" fill="#FFF" stroke="#000" stroke-width="2"/>');
+        p.push('<circle cx="' + ox + '" cy="' + oy + '" r="2.2" fill="#000"/>');
+      }
+    } else if (flowerId === "orchid") {
+      // 蝴蝶兰：优雅大展翅对称兰花
+      p.push('<ellipse cx="62" cy="34" rx="16" ry="12" transform="rotate(-18 62 34)" fill="#FFF" stroke="#000" stroke-width="3.2"/>');
+      p.push('<ellipse cx="98" cy="34" rx="16" ry="12" transform="rotate(18 98 34)" fill="#FFF" stroke="#000" stroke-width="3.2"/>');
+      p.push('<ellipse cx="80" cy="22" rx="9" ry="12" fill="#EAEAEA" stroke="#000" stroke-width="2.8"/>');
+      p.push('<ellipse cx="68" cy="48" rx="10" ry="8" transform="rotate(20 68 48)" fill="#EAEAEA" stroke="#000" stroke-width="2.6"/>');
+      p.push('<ellipse cx="92" cy="48" rx="10" ry="8" transform="rotate(-20 92 48)" fill="#EAEAEA" stroke="#000" stroke-width="2.6"/>');
+      p.push('<circle cx="80" cy="38" r="7" fill="#000"/>');
+    } else {
+      // rose 玫瑰
+      p.push('<circle cx="80" cy="38" r="22" fill="#FFF" stroke="#000" stroke-width="3.5"/>');
+      p.push('<path d="M70,36 Q80,24 90,36 Q88,48 74,46 Q68,38 78,34" fill="none" stroke="#000" stroke-width="3"/>');
+    }
+    return p.join('');
+  }
+
+  // 魔法花园植物 4 阶段 SVG（0:种子, 1:嫩芽, 2:花苞, 3:盛开）
+  function renderFlowerSVG(flowerId, stage) {
+    var parts = ['<svg viewBox="0 0 160 150" xmlns="http://www.w3.org/2000/svg">'];
+    parts.push(getFlowerPotAndStem(stage));
+    if (stage >= 3) {
+      parts.push(getFlowerBloomPaths(flowerId));
     }
     parts.push('</svg>');
     return parts.join('');

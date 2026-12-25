@@ -1,11 +1,11 @@
 /* =========================================================
- * MeowStudy (小猫学堂) v4.0 - 梦幻童话全功能主逻辑引擎
- * 严格 ES5：
- *   - 公主衣橱 (22件分部位穿搭) + 泡泡浴/梳毛/哄睡照顾 + 动物闺蜜来访
- *   - 猫咪甜品屋 + 翻翻乐配对 + 穿珠子找规律 + 滴答小闹钟 + 6篇互动童话绘本
- *   - 魔法小花园 (答题/游戏得水滴种5种花) + 植物/闺蜜/甜品三大图鉴
- *   - 温柔护眼防沉迷 ("小猫揉眼睛打哈欠")
- *   - 100% 无损兼容 v1.0 / v2.0 / v3.0 已有存档
+ * MeowStudy (小猫学堂) v5.0 - 护眼大字、零滚屏翻页与 15 花养成主引擎
+ * 严格 ES5 语法，零现代 Emoji：
+ *   - 4 大极简主导航（小猫窝 / 去答题 / 小花园 / 更多）全部一屏零滚动
+ *   - 彻底移除长篇阅读，全部为学科答题与趣味答题，且全模式稳定掉水滴
+ *   - 15 种魔法花朵独立 SVG + 保留浇水进度 + 猫窝花盆摆件
+ *   - 22 件衣橱、15 花图鉴、12 勋章、12 甜品、题库开关全部点击翻页
+ *   - 醒目数据重置（家长乘法锁防误触，彻底清空重置）+ 老存档 100% 无损迁移
  * ========================================================= */
 
 window.MeowApp = (function () {
@@ -17,124 +17,138 @@ window.MeowApp = (function () {
   var FOOD_ITEMS = [
     {
       id: "fish",
-      icon: { zh: "[鱼干]", en: "[Fish]" },
-      name: { zh: "香脆小鱼干", en: "Crispy Fish" },
+      name: { zh: "小鱼干", en: "Fish" },
       cost: 1, hunger: 20, mood: 10, exp: 1,
-      py: { zh: "kā chā kā chā! xiǎo yú gān zhēn xiāng!", en: "Yú gān! (鱼干 = Dried Fish)" },
-      cn: { zh: "咔嚓咔嚓！小鱼干真香！", en: "Crunch crunch! Yummy crispy fish!" }
+      py: { zh: "xiǎo yú gān zhēn xiāng!", en: "Yú gān! (Dried Fish)" },
+      cn: { zh: "咔嚓咔嚓！小鱼干真香！", en: "Crunch! Yummy fish!" }
     },
     {
       id: "milk",
-      icon: { zh: "[牛奶]", en: "[Milk]" },
-      name: { zh: "温热小牛奶", en: "Warm Milk" },
+      name: { zh: "小牛奶", en: "Warm Milk" },
       cost: 2, hunger: 28, mood: 18, exp: 2,
-      py: { zh: "gū dū gū dū~ hē niú nǎi zhǎng gāo gāo!", en: "Niú nǎi! (牛奶 = Milk)" },
-      cn: { zh: "咕嘟咕嘟~ 喝牛奶长高高！", en: "Gulp gulp~ Warm milk helps me grow!" }
+      py: { zh: "hē niú nǎi zhǎng gāo gāo!", en: "Niú nǎi! (Milk)" },
+      cn: { zh: "咕嘟咕嘟~ 喝牛奶长高高！", en: "Gulp~ Warm milk!" }
     },
     {
       id: "can",
-      icon: { zh: "[罐头]", en: "[Tuna]" },
-      name: { zh: "豪华猫罐头", en: "Deluxe Tuna Can" },
+      name: { zh: "猫罐头", en: "Tuna Can" },
       cost: 4, hunger: 50, mood: 25, exp: 4,
-      py: { zh: "wā! shì háo huá māo guàn tou!", en: "Hǎo chī! (好吃 = Delicious!)" },
-      cn: { zh: "哇！是豪华猫罐头！太幸福啦！", en: "Whoa! Deluxe tuna feast! So happy!" }
+      py: { zh: "háo huá māo guàn tou!", en: "Hǎo chī! (Yummy!)" },
+      cn: { zh: "哇！豪华猫罐头太香啦！", en: "Whoa! Deluxe tuna!" }
     },
     {
       id: "starfood",
-      icon: { zh: "[星粮]", en: "[Star]" },
-      name: { zh: "特级成长猫粮", en: "Star Growth Treat" },
+      name: { zh: "成长星粮", en: "Star Treat" },
       cost: 8, hunger: 40, mood: 25, exp: 10,
-      py: { zh: "chī le tè jí māo liáng, jīng shén bǎi bèi!", en: "Chéng zhǎng! (成长 = Grow Up!)" },
-      cn: { zh: "吃了特级猫粮，精神百倍！", en: "Super star treat! Full of energy!" }
+      py: { zh: "chī xīng liáng, jīng shén hǎo!", en: "Chéng zhǎng! (Grow!)" },
+      cn: { zh: "吃了成长星粮精神百倍！", en: "Super star treat!" }
     }
   ];
 
-  // 22 款梦幻衣橱与房间家具（按 slot 分槽位混搭）
+  // 22 款梦幻衣橱与房间家具（按 slot 分槽位混搭，每页 4 件翻页）
   var GEAR_ITEMS = [
-    { id: "bow",       slot: "head",  icon: { zh: "[蝴蝶结]", en: "[Bow]" },      name: { zh: "可爱蝴蝶结", en: "Cute Ribbon Bow" },    cost: 10,  desc: { zh: "戴在耳朵旁边，萌萌哒", en: "A sweet bow by the ear" } },
-    { id: "wreath",    slot: "head",  icon: { zh: "[花环]",   en: "[Wreath]" },   name: { zh: "樱花小花环", en: "Blossom Wreath" },     cost: 16,  desc: { zh: "花仙子同款漂亮花环", en: "Sweet flower crown" } },
-    { id: "unicorn",   slot: "head",  icon: { zh: "[独角兽]", en: "[Unicorn]" },  name: { zh: "独角兽发箍", en: "Unicorn Headband" },   cost: 28,  desc: { zh: "闪亮梦幻的独角兽角", en: "Magical unicorn horn" } },
-    { id: "wizard",    slot: "head",  icon: { zh: "[魔法帽]", en: "[Wizard]" },   name: { zh: "魔法星星帽", en: "Starry Wizard Hat" },  cost: 65,  desc: { zh: "戴上就是学堂小魔法师", en: "Become a word wizard" } },
-    { id: "crown",     slot: "head",  icon: { zh: "[皇冠]",   en: "[Crown]" },    name: { zh: "闪闪小皇冠", en: "Princess Crown" },     cost: 88,  desc: { zh: "学堂小公主的闪亮皇冠", en: "Sparkly princess crown" } },
+    { id: "bow",       slot: "head",  name: { zh: "蝴蝶结",   en: "Ribbon Bow" },    cost: 10 },
+    { id: "wreath",    slot: "head",  name: { zh: "樱花花环", en: "Blossom Crown" }, cost: 16 },
+    { id: "unicorn",   slot: "head",  name: { zh: "独角兽角", en: "Unicorn Horn" },  cost: 28 },
+    { id: "wizard",    slot: "head",  name: { zh: "魔法星帽", en: "Wizard Hat" },    cost: 65 },
+    { id: "crown",     slot: "head",  name: { zh: "公主皇冠", en: "Princess Crown" },cost: 88 },
 
-    { id: "dress",     slot: "dress", icon: { zh: "[公主裙]", en: "[Dress]" },    name: { zh: "蕾丝公主裙", en: "Lace Princess Dress" }, cost: 24, desc: { zh: "转圈圈的荷叶边公主裙", en: "Twirly ruffled lace dress" } },
-    { id: "wings",     slot: "back",  icon: { zh: "[翅膀]",   en: "[Wings]" },    name: { zh: "花仙子翅膀", en: "Fairy Wings" },        cost: 36,  desc: { zh: "背上小翅膀飞进花园", en: "Delicate fairy wings" } },
-    { id: "bag",       slot: "back",  icon: { zh: "[书包]",   en: "[Bag]" },      name: { zh: "小学生小书包", en: "School Backpack" },  cost: 42,  desc: { zh: "背上书包天天向上", en: "Ready for school every day" } },
+    { id: "dress",     slot: "dress", name: { zh: "蕾丝裙",   en: "Lace Dress" },    cost: 24 },
+    { id: "wings",     slot: "back",  name: { zh: "仙子翅膀", en: "Fairy Wings" },   cost: 36 },
+    { id: "bag",       slot: "back",  name: { zh: "小书包",   en: "School Bag" },    cost: 42 },
 
-    { id: "necklace",  slot: "neck",  icon: { zh: "[项链]",   en: "[Pearls]" },   name: { zh: "小珍珠项链", en: "Pearl Necklace" },     cost: 18,  desc: { zh: "优雅精致的圆圆珍珠", en: "Pretty pearl necklace" } },
-    { id: "bowtie",    slot: "neck",  icon: { zh: "[领结]",   en: "[Tie]" },      name: { zh: "小小蝴蝶领结", en: "Party Bowtie" },     cost: 14,  desc: { zh: "派对礼服好搭档", en: "Cute party bowtie" } },
-    { id: "scarf",     slot: "neck",  icon: { zh: "[围巾]",   en: "[Scarf]" },    name: { zh: "暖暖格子围巾", en: "Cozy Plaid Scarf" }, cost: 20,  desc: { zh: "冬天戴上暖呼呼", en: "Warm winter scarf" } },
+    { id: "necklace",  slot: "neck",  name: { zh: "珍珠项链", en: "Pearl Necklace" },cost: 18 },
+    { id: "bowtie",    slot: "neck",  name: { zh: "小领结",   en: "Party Bowtie" },  cost: 14 },
+    { id: "scarf",     slot: "neck",  name: { zh: "格子围巾", en: "Plaid Scarf" },   cost: 20 },
 
-    { id: "wand",      slot: "hand",  icon: { zh: "[仙女棒]", en: "[Wand]" },     name: { zh: "魔法仙女棒", en: "Magic Star Wand" },    cost: 32,  desc: { zh: "挥一挥变出小星星", en: "Sparkly star wand" } },
-    { id: "magnifier", slot: "hand",  icon: { zh: "[放大镜]", en: "[Lens]" },     name: { zh: "侦探放大镜", en: "Detective Glass" },    cost: 52,  desc: { zh: "拼音错字一眼全发现", en: "Spot tricky tones & letters" } },
-    { id: "glasses",   slot: "face",  icon: { zh: "[眼镜]",   en: "[Glasses]" },  name: { zh: "小小博士镜", en: "Scholar Glasses" },    cost: 34,  desc: { zh: "看起来像个大科学家", en: "Look like a tiny scientist" } },
+    { id: "wand",      slot: "hand",  name: { zh: "仙女棒",   en: "Star Wand" },     cost: 32 },
+    { id: "magnifier", slot: "hand",  name: { zh: "放大镜",   en: "Magnifier" },     cost: 52 },
+    { id: "glasses",   slot: "face",  name: { zh: "博士镜",   en: "Glasses" },       cost: 34 },
 
-    { id: "yarn",      slot: "room",  icon: { zh: "[毛线球]", en: "[Yarn]" },     name: { zh: "滚滚毛线球", en: "Rolling Yarn Ball" },  cost: 15,  desc: { zh: "放在猫窝边随时玩耍", en: "Fun yarn toy in the room" } },
-    { id: "pillow",    slot: "room",  icon: { zh: "[抱枕]",   en: "[Pillow]" },   name: { zh: "大号小鱼抱枕", en: "Plush Fish Pillow" }, cost: 26, desc: { zh: "抱着小鱼睡得香", en: "Cuddly fish pillow for naps" } },
-    { id: "teatable",  slot: "room",  icon: { zh: "[茶桌]",   en: "[Tea]" },      name: { zh: "下午茶小圆桌", en: "Tea Party Table" },  cost: 44,  desc: { zh: "和兔兔一起喝下午茶", en: "Cozy table for tea parties" } },
-    { id: "box",       slot: "room",  icon: { zh: "[纸箱屋]", en: "[Box]" },      name: { zh: "秘密纸箱城堡", en: "Cardboard Castle" }, cost: 48,  desc: { zh: "小猫最爱的秘密基地", en: "Cozy secret fort" } },
-    { id: "musicbox",  slot: "room",  icon: { zh: "[八音盒]", en: "[Music]" },    name: { zh: "旋转八音盒", en: "Music Box" },          cost: 58,  desc: { zh: "叮咚响起温柔童话曲", en: "Plays gentle fairy tunes" } },
-    { id: "moonhang",  slot: "room",  icon: { zh: "[挂饰]",   en: "[Moon]" },     name: { zh: "月亮星星挂饰", en: "Moon & Star Mobile" }, cost: 68, desc: { zh: "把猫窝打扮成小星空", en: "Starry sky decoration" } },
-    { id: "tower",     slot: "room",  icon: { zh: "[猫爬架]", en: "[Tree]" },     name: { zh: "豪华猫爬架", en: "Deluxe Cat Tree" },    cost: 80,  desc: { zh: "站得高看得远", en: "Tall climbing cat tower" } },
-    { id: "trophy",    slot: "room",  icon: { zh: "[奖杯]",   en: "[Trophy]" },   name: { zh: "学霸大金杯", en: "Champion Trophy" },    cost: 120, desc: { zh: "摆在猫窝里的荣耀奖杯", en: "Honor trophy in your room" } }
+    { id: "yarn",      slot: "room",  name: { zh: "毛线球",   en: "Yarn Ball" },     cost: 15 },
+    { id: "pillow",    slot: "room",  name: { zh: "小鱼抱枕", en: "Fish Pillow" },   cost: 26 },
+    { id: "teatable",  slot: "room",  name: { zh: "茶话桌",   en: "Tea Table" },     cost: 44 },
+    { id: "box",       slot: "room",  name: { zh: "纸箱屋",   en: "Castle Box" },    cost: 48 },
+    { id: "musicbox",  slot: "room",  name: { zh: "八音盒",   en: "Music Box" },     cost: 58 },
+    { id: "moonhang",  slot: "room",  name: { zh: "星空挂饰", en: "Moon Mobile" },   cost: 68 },
+    { id: "tower",     slot: "room",  name: { zh: "猫爬架",   en: "Cat Tree" },      cost: 80 },
+    { id: "trophy",    slot: "room",  name: { zh: "大金杯",   en: "Trophy" },        cost: 120 }
   ];
 
   var BADGES = [
-    { id: "b_start",   name: { zh: "初露锋芒", en: "First Steps" },   cond: { zh: "累计答对20题", en: "20 correct" },    check: function (s) { return s.totalCorrect >= 20; } },
-    { id: "b_hundred", name: { zh: "百题小将", en: "Century Star" },  cond: { zh: "累计答对100题", en: "100 correct" },  check: function (s) { return s.totalCorrect >= 100; } },
-    { id: "b_master",  name: { zh: "五百宗师", en: "Grand Master" },  cond: { zh: "累计答对500题", en: "500 correct" },  check: function (s) { return s.totalCorrect >= 500; } },
-    { id: "b_py50",    name: { zh: "汉语达人", en: "Hanzi Fan" },     cond: { zh: "掌握50汉语词", en: "50 Chinese" },    check: function (s) { return countKeys(s.masteredPy) >= 50; } },
-    { id: "b_py150",   name: { zh: "汉语大师", en: "Hanzi Master" },  cond: { zh: "掌握150汉语词", en: "150 Chinese" },  check: function (s) { return countKeys(s.masteredPy) >= 150; } },
-    { id: "b_wd50",    name: { zh: "单词达人", en: "Word Explorer" }, cond: { zh: "掌握50英语词", en: "50 English" },    check: function (s) { return countKeys(s.masteredWd) >= 50; } },
-    { id: "b_wd150",   name: { zh: "单词大师", en: "Word Wizard" },   cond: { zh: "掌握150英语词", en: "150 English" },  check: function (s) { return countKeys(s.masteredWd) >= 150; } },
-    { id: "b_math30",  name: { zh: "口算能手", en: "Math Whiz" },     cond: { zh: "口算答对30题", en: "30 Math" },       check: function (s) { return (s.mathCorrect || 0) >= 30; } },
-    { id: "b_math150", name: { zh: "口算神童", en: "Math Genius" },   cond: { zh: "口算答对150题", en: "150 Math" },     check: function (s) { return (s.mathCorrect || 0) >= 150; } },
-    { id: "b_streak",  name: { zh: "连对之星", en: "10x Streak" },    cond: { zh: "单轮连对10题", en: "10 in a row" },   check: function (s) { return (s.maxStreak || 0) >= 10; } },
-    { id: "b_days",    name: { zh: "坚持打卡", en: "3-Day Habit" },   cond: { zh: "连续学习3天", en: "3-day streak" },   check: function (s) { return (s.streakDays || 1) >= 3; } },
-    { id: "b_fashion", name: { zh: "公主衣橱", en: "Princess Style" }, cond: { zh: "收集6件装扮", en: "6 outfits" },     check: function (s) { return countKeys(s.ownedGears) >= 6; } }
+    { id: "b_start",   name: { zh: "初露锋芒", en: "First Steps" },  cond: { zh: "答对20题", en: "20 OK" },     check: function (s) { return s.totalCorrect >= 20; } },
+    { id: "b_hundred", name: { zh: "百题小将", en: "100 Club" },     cond: { zh: "答对100题", en: "100 OK" },   check: function (s) { return s.totalCorrect >= 100; } },
+    { id: "b_master",  name: { zh: "五百宗师", en: "500 Master" },   cond: { zh: "答对500题", en: "500 OK" },   check: function (s) { return s.totalCorrect >= 500; } },
+    { id: "b_py50",    name: { zh: "汉语达人", en: "Hanzi Fan" },    cond: { zh: "掌握50词", en: "50 Hanzi" },  check: function (s) { return countKeys(s.masteredPy) >= 50; } },
+    { id: "b_py150",   name: { zh: "汉语大师", en: "Hanzi Pro" },    cond: { zh: "掌握150词", en: "150 Hanzi" },check: function (s) { return countKeys(s.masteredPy) >= 150; } },
+    { id: "b_wd50",    name: { zh: "单词达人", en: "Word Fan" },     cond: { zh: "掌握50单词", en: "50 Words" },check: function (s) { return countKeys(s.masteredWd) >= 50; } },
+    { id: "b_wd150",   name: { zh: "单词大师", en: "Word Pro" },     cond: { zh: "掌握150单词", en: "150 Words" },check: function (s) { return countKeys(s.masteredWd) >= 150; } },
+    { id: "b_math30",  name: { zh: "口算能手", en: "Math Whiz" },    cond: { zh: "口算30题", en: "30 Math" },   check: function (s) { return (s.mathCorrect || 0) >= 30; } },
+    { id: "b_flower5", name: { zh: "花仙园丁", en: "Flower Fairy" }, cond: { zh: "种开5朵花", en: "5 Flowers" },check: function (s) { return s.garden && countKeys(s.garden.bloomed) >= 5; } },
+    { id: "b_flower15",name: { zh: "百花公主", en: "Bloom Queen" },  cond: { zh: "种开15朵花", en: "15 Flowers" },check: function (s) { return s.garden && countKeys(s.garden.bloomed) >= 15; } },
+    { id: "b_fashion", name: { zh: "时尚公主", en: "Style Star" },   cond: { zh: "拥有5件装扮", en: "5 Outfits" },check: function (s) { return countKeys(s.ownedGears) >= 5; } },
+    { id: "b_king",    name: { zh: "传说猫王", en: "Cat King" },     cond: { zh: "升至Lv.12", en: "Lv.12" },    check: function (s) { return MeowArt.getStageByExp(s.exp).level >= 12; } }
   ];
 
+  // 运行时 UI 状态
   var state = null;
   var currentTab = "home";
-  var shopSub = "snacks";
-  var activePlaySub = "menu"; // 'menu' | 'quiz' | 'summary' | 'cafe' | 'memory' | 'pattern' | 'clock' | 'story_menu' | 'story_read'
+  var playTab = "core";        // 'core' | 'fun'
+  var activePlaySub = "menu";  // 'menu' | 'quiz' | 'summary' | 'cafe' | 'memory' | 'pattern' | 'clock'
+  var gardenSub = "plant";     // 'plant' | 'album'
+  var moreSub = "snacks";      // 'snacks' | 'wardrobe' | 'stats' | 'settings'
+  var statsSub = "summary";    // 'summary' | 'albums'
+  var settingsSub = "general"; // 'general' | 'packs' | 'names'
+
+  var pages = {
+    gardenAlbum: 0,
+    wardrobe: 0,
+    badges: 0,
+    desserts: 0,
+    packs: 0
+  };
+
   var currentCatMood = "happy";
   var currentSpeech = { py: "", cn: "" };
-  var petTalkIndex = 0;
   var sessionStartMs = new Date().getTime();
   var eyeReminderPending = false;
 
-  var quiz = {
-    active: false, mode: "mix", questions: [], index: 0,
-    answered: false, correctCount: 0, streak: 0, earnedFish: 0, earnedExp: 0, oldLevel: 1
-  };
+  var quiz = { active: false, mode: "mix", questions: [], index: 0, correctCount: 0, earnedFish: 0, earnedExp: 0, earnedWater: 0, streak: 0, answered: false, oldLevel: 1 };
   var cafe = { order: null, answered: false };
   var memory = { deck: null, openIdxs: [], lockedMismatch: false, matchedCount: 0, done: false };
   var pattern = { q: null, answered: false };
   var clock = { q: null, answered: false };
-  var story = { book: null, pageIdx: 0, puzzleAnswered: false, puzzleSolved: false };
   var parentLock = { action: null, answer: 0, options: [] };
 
+  // ==================== 工具函数 ====================
+  function $(id) { return document.getElementById(id); }
   function T(key, params) { return window.MeowI18n.t(key, params); }
   function P(obj) { return window.MeowI18n.pick(obj); }
-  function $(id) { return document.getElementById(id); }
   function setText(id, html) { var el = $(id); if (el) el.innerHTML = html; }
+
   function setHidden(id, hide) {
     var el = $(id);
     if (!el) return;
+    var cls = el.className || "";
     if (hide) {
-      if (el.className.indexOf("hidden") < 0) el.className = (el.className + " hidden").replace(/^\s+/, "");
+      if (cls.indexOf("hidden") < 0) el.className = (cls ? cls + " " : "") + "hidden";
     } else {
-      el.className = el.className.replace(/\bhidden\b/g, "").replace(/\s+/g, " ").replace(/^\s+|\s+$/g, "");
+      el.className = cls.replace(/\bhidden\b/g, "").replace(/\s+/g, " ").replace(/^\s+|\s+$/g, "");
     }
   }
+
   function countKeys(obj) {
-    if (!obj) return 0;
     var n = 0;
-    for (var k in obj) { if (obj.hasOwnProperty(k)) n++; }
+    if (!obj) return 0;
+    for (var k in obj) { if (obj.hasOwnProperty(k) && obj[k]) n++; }
     return n;
   }
-  function clamp(val, min, max) { return val < min ? min : (val > max ? max : val); }
+
+  function clamp(val, min, max) {
+    if (val < min) return min;
+    if (val > max) return max;
+    return val;
+  }
 
   function getDateStr(offsetDays) {
     var d = new Date();
@@ -144,13 +158,24 @@ window.MeowApp = (function () {
     return d.getFullYear() + "-" + (m < 10 ? "0" + m : m) + "-" + (day < 10 ? "0" + day : day);
   }
 
+  // Kindle 端强制锁定护眼大字档（screen-lg），防止误落紧凑小字档
   function applyResponsiveScale() {
     var isKindle = (typeof window.kindle !== "undefined") ||
       (window.top && typeof window.top.kindle !== "undefined") ||
       (typeof navigator !== "undefined" && /Kindle|Silk/i.test(navigator.userAgent || ""));
     var w = window.innerWidth || (document.documentElement ? document.documentElement.clientWidth : 1072);
-    var useCompact = (!isKindle) || (w < 920);
+    var useCompact = !isKindle && (w < 920);
     if (document.body) document.body.className = useCompact ? "screen-md" : "screen-lg";
+  }
+
+  function buildDefaultEnabledPacks() {
+    var map = {};
+    if (!window.MeowPackRegistry) return map;
+    var all = window.MeowPackRegistry.listAll();
+    for (var i = 0; i < all.length; i++) {
+      map[all[i].id] = all[i].defaultEnabled !== false;
+    }
+    return map;
   }
 
   function createDefaultState() {
@@ -161,67 +186,87 @@ window.MeowApp = (function () {
     } catch (e) {}
 
     return {
+      version: 5,
       lang: defaultLang,
       catName: defaultLang === "en" ? "Mochi" : "汤圆",
-      fish: 6,
+      fish: 5,
       waterDrops: 3,
-      hunger: 75,
-      mood: 85,
+      hunger: 80,
+      mood: 90,
       exp: 0,
-      difficulty: 2,
+      difficulty: 1,
       roundSize: 5,
-      enabledPacks: {},
       ownedGears: {},
       wornGears: {},
-      garden: { activeSeed: "rose", water: 0, bloomed: {} },
+      garden: { flowerId: "rose", water: 0, progress: {}, bloomed: {}, placedFlower: null },
       desserts: {},
-      storyProgress: {},
       minigameCorrect: 0,
       careCount: 0,
       eyeRestMinutes: 15,
+      enabledPacks: buildDefaultEnabledPacks(),
       totalCorrect: 0,
+      todayCorrect: 0,
+      todayDate: getDateStr(0),
+      lastStudyDate: getDateStr(0),
+      streakDays: 1,
       mathCorrect: 0,
       maxStreak: 0,
-      todayDate: getDateStr(0),
-      todayCorrect: 0,
-      streakDays: 1,
-      lastStudyDate: getDateStr(0),
       masteredPy: {},
       masteredWd: {},
-      masteryMap: {},
-      recentIds: [],
       wrongIds: [],
       lastVisit: new Date().getTime()
     };
   }
 
   function loadState() {
-    var raw = null;
-    try { raw = window.localStorage.getItem(STORAGE_KEY); } catch (e) {}
+    var saved = null;
+    try {
+      var raw = window.localStorage.getItem(STORAGE_KEY);
+      if (raw) saved = JSON.parse(raw);
+    } catch (e) { saved = null; }
+
     var base = createDefaultState();
-    if (raw) {
-      try {
-        var parsed = JSON.parse(raw);
-        for (var k in parsed) { if (parsed.hasOwnProperty(k)) base[k] = parsed[k]; }
-        if (!parsed.lang) base.lang = "zh";
-      } catch (err) {}
+    if (saved && typeof saved === "object") {
+      for (var k in saved) {
+        if (saved.hasOwnProperty(k)) base[k] = saved[k];
+      }
+      if (!saved.lang) base.lang = "zh";
+      if (typeof saved.exp === "number" && saved.version < 2) base.exp = saved.exp * 2;
     }
 
-    if (!base.roundSize || (base.roundSize !== 5 && base.roundSize !== 10)) base.roundSize = 5;
-    if (!base.enabledPacks) base.enabledPacks = {};
-    if (!base.masteryMap) base.masteryMap = {};
-    if (!base.recentIds) base.recentIds = [];
-    if (typeof base.waterDrops !== "number") base.waterDrops = 3;
-    if (!base.garden) base.garden = { activeSeed: "rose", water: 0, bloomed: {} };
-    if (!base.garden.bloomed) base.garden.bloomed = {};
+    var defPacks = buildDefaultEnabledPacks();
+    if (!base.enabledPacks || typeof base.enabledPacks !== "object") base.enabledPacks = defPacks;
+    for (var pid in defPacks) {
+      if (defPacks.hasOwnProperty(pid) && typeof base.enabledPacks[pid] === "undefined") {
+        base.enabledPacks[pid] = defPacks[pid];
+      }
+    }
+
+    if (!base.ownedGears) base.ownedGears = {};
+    if (!base.wornGears) base.wornGears = {};
+    if (!base.masteredPy) base.masteredPy = {};
+    if (!base.masteredWd) base.masteredWd = {};
+    if (!base.wrongIds) base.wrongIds = [];
     if (!base.desserts) base.desserts = {};
-    if (!base.storyProgress) base.storyProgress = {};
+    if (!base.garden || typeof base.garden !== "object") {
+      base.garden = { flowerId: "rose", water: 0, progress: {}, bloomed: {}, placedFlower: null };
+    }
+    if (!base.garden.bloomed) base.garden.bloomed = {};
+    if (!base.garden.progress) base.garden.progress = {};
+    // 迁移旧版单盆浇水进度到 progress 表
+    if (base.garden.flowerId && typeof base.garden.water === "number" && typeof base.garden.progress[base.garden.flowerId] !== "number") {
+      base.garden.progress[base.garden.flowerId] = base.garden.water;
+    }
+    if (typeof base.garden.placedFlower === "undefined") base.garden.placedFlower = null;
+
+    if (typeof base.waterDrops !== "number") base.waterDrops = 3;
     if (typeof base.minigameCorrect !== "number") base.minigameCorrect = 0;
     if (typeof base.careCount !== "number") base.careCount = 0;
     if (typeof base.eyeRestMinutes !== "number") base.eyeRestMinutes = 15;
     if (typeof base.mathCorrect !== "number") base.mathCorrect = 0;
     if (typeof base.maxStreak !== "number") base.maxStreak = 0;
     if (typeof base.streakDays !== "number") base.streakDays = 1;
+    base.version = 5;
 
     var today = getDateStr(0);
     var yesterday = getDateStr(-1);
@@ -267,12 +312,24 @@ window.MeowApp = (function () {
       if (state.totalCorrect >= list[i].unlockAt) unlocked.push(list[i].id);
     }
     if (unlocked.length === 0) return null;
-    // 用今日答题数轮换来访的小动物闺蜜
     return unlocked[state.todayCorrect % unlocked.length];
   }
 
   function setSpeechByKey(pyKey, cnKey, params) {
     currentSpeech = { py: T(pyKey, params), cn: T(cnKey, params) };
+  }
+
+  function getFlowerIndex(flowerId) {
+    var list = window.MeowMini.FLOWERS;
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].id === flowerId) return i;
+    }
+    return 0;
+  }
+
+  function getFlowerWater(flowerId) {
+    if (state.garden.bloomed[flowerId]) return 3;
+    return clamp(state.garden.progress[flowerId] || 0, 0, 3);
   }
 
   // ==================== 温柔护眼防沉迷检查 ====================
@@ -283,7 +340,7 @@ window.MeowApp = (function () {
       eyeReminderPending = true;
       var stage = MeowArt.getStageByExp(state.exp);
       setText("eye-title", T("eyeTitle"));
-      setText("eye-cat-svg", MeowArt.renderCatSVG("sleepy", stage.level, state.wornGears));
+      setText("eye-cat-svg", MeowArt.renderCatSVG("sleepy", stage.level, state.wornGears, null, state.garden.placedFlower));
       setText("eye-py", T("eyePy"));
       setText("eye-cn", T("eyeCn", { m: state.eyeRestMinutes }));
       setText("eye-tuck-btn", T("eyeTuckBtn"));
@@ -299,94 +356,91 @@ window.MeowApp = (function () {
     sessionStartMs = new Date().getTime();
     setHidden("eye-rest-modal", true);
     careCat("tuck");
+    goTab("home");
   }
 
-  // ==================== 静态文案全量同步 ====================
+  // ==================== 专注模式顶底栏切换 ====================
+  function isInActiveGame() {
+    return currentTab === "play" && (
+      activePlaySub === "quiz" || activePlaySub === "cafe" ||
+      activePlaySub === "memory" || activePlaySub === "pattern" ||
+      activePlaySub === "clock"
+    );
+  }
+
+  function updateFocusChrome() {
+    var focus = isInActiveGame();
+    setHidden("ui-top-bar", focus);
+    setHidden("ui-bottom-tabs", focus);
+    setHidden("ui-bottom-quiz", !focus);
+  }
+
+  // ==================== 双语静态文案刷新 ====================
   function applyStaticLabels() {
-    document.title = T("appTitle");
     setText("ui-lang-btn", T("langToggle"));
+    setText("lbl-water-top", T("waterLabel"));
     setText("lbl-hunger", T("hunger"));
     setText("lbl-mood", T("mood"));
     setText("lbl-growth", T("growth"));
-    setText("ui-stage-hint", T("stageHint"));
+
+    setText("nav-home", T("navHome"));
+    setText("nav-play", T("navPlay"));
+    setText("nav-garden", T("navGarden"));
+    setText("nav-more", T("navMore"));
 
     setText("btn-care-feed", T("careFeed"));
     setText("btn-care-bath", T("careBath"));
     setText("btn-care-brush", T("careBrush"));
     setText("btn-care-tuck", T("careTuck"));
-    setText("lbl-quick-garden", T("shopTabGarden"));
-    setText("lbl-quick-garden-sub", T("shopTabWardrobe"));
-    setText("lbl-go-play", T("goPlayBtn"));
-    setText("lbl-go-play-sub", T("goPlaySub"));
-    setText("lbl-daily-title", T("dailyGoalTitle"));
+    setText("btn-home-play", T("goPlayBtn"));
 
-    setText("nav-home", T("navHome"));
-    setText("nav-play", T("navPlay"));
-    setText("nav-shop", T("navShop"));
-    setText("nav-stats", T("navStats"));
-
-    setText("lbl-diff-title", T("diffCardTitle"));
     setText("diff-btn-1", T("diff1"));
     setText("diff-btn-2", T("diff2"));
     setText("diff-btn-3", T("diff3"));
-    setText("cnt-btn-5", T("cnt5"));
-    setText("cnt-btn-10", T("cnt10"));
-
-    setText("lbl-mini-title", T("miniCardTitle"));
-    setText("lbl-mini-cafe-name", T("miniCafeName"));
-    setText("lbl-mini-cafe-desc", T("miniCafeDesc"));
-    setText("lbl-mini-match-name", T("miniMatchName"));
-    setText("lbl-mini-match-desc", T("miniMatchDesc"));
-    setText("lbl-mini-pattern-name", T("miniPatternName"));
-    setText("lbl-mini-pattern-desc", T("miniPatternDesc"));
-    setText("lbl-mini-clock-name", T("miniClockName"));
-    setText("lbl-mini-clock-desc", T("miniClockDesc"));
-    setText("lbl-mini-story-name", T("miniStoryName"));
-    setText("lbl-mini-story-desc", T("miniStoryDesc"));
+    setText("play-tab-core", T("playTabCore"));
+    setText("play-tab-fun", T("playTabFun"));
 
     setText("lbl-mode-pinyin-name", T("modePinyinName"));
     setText("lbl-mode-mandarin-name", T("modeMandarinName"));
     setText("lbl-mode-word-name", T("modeWordName"));
     setText("lbl-mode-math-name", T("modeMathName"));
-    setText("lbl-mode-math-desc", T("modeMathDesc"));
     setText("lbl-mode-trivia-name", T("modeTriviaName"));
     setText("lbl-mode-mix-name", T("modeMixName"));
-    setText("lbl-mode-mix-desc", T("modeMixDesc"));
-    setText("lbl-mode-review-name", T("modeReviewName"));
 
-    setText("btn-quiz-exit", T("exitBtn"));
-    setText("btn-cafe-exit", T("exitBtn"));
-    setText("btn-mem-exit", T("exitBtn"));
-    setText("btn-pat-exit", T("exitBtn"));
-    setText("btn-clk-exit", T("exitBtn"));
-    setText("btn-story-menu-exit", T("exitBtn"));
-    setText("btn-story-read-exit", T("exitBtn"));
-    setText("ui-quiz-wait-tip", T("quizWaitTip"));
+    setText("lbl-mini-cafe-name", T("miniCafeName"));
+    setText("lbl-mini-match-name", T("miniMatchName"));
+    setText("lbl-mini-pattern-name", T("miniPatternName"));
+    setText("lbl-mini-clock-name", T("miniClockName"));
+
+    var exits = ["btn-quiz-exit", "btn-cafe-exit", "btn-mem-exit", "btn-pat-exit", "btn-clk-exit"];
+    for (var i = 0; i < exits.length; i++) setText(exits[i], T("exitBtn"));
+
     setText("btn-sum-home", T("backHomeBtn"));
     setText("btn-sum-replay", T("replayBtn"));
 
-    setText("shop-tab-snacks", T("shopTabSnacks"));
-    setText("shop-tab-wardrobe", T("shopTabWardrobe"));
-    setText("shop-tab-garden", T("shopTabGarden"));
-    setText("lbl-shop-food-title", T("shopFoodTitle"));
-    setText("lbl-shop-gear-title", T("shopGearTitle"));
-    setText("lbl-garden-title", T("gardenTitle"));
-    setText("lbl-garden-seed-title", T("gardenPickSeed"));
+    setText("garden-tab-plant", T("gardenTabPlant"));
+    setText("btn-seed-prev", T("gardenPrevSeed"));
+    setText("btn-seed-next", T("gardenNextSeed"));
 
-    setText("lbl-stats-title", T("statsTitle"));
+    var prevBtns = ["btn-galbum-prev", "btn-gear-prev", "btn-badge-prev", "btn-dessert-prev", "btn-pack-prev"];
+    var nextBtns = ["btn-galbum-next", "btn-gear-next", "btn-badge-next", "btn-dessert-next", "btn-pack-next"];
+    for (var p = 0; p < prevBtns.length; p++) setText(prevBtns[p], T("prevPage"));
+    for (var n = 0; n < nextBtns.length; n++) setText(nextBtns[n], T("nextPage"));
+
+    setText("more-tab-snacks", T("moreTabSnacks"));
+    setText("more-tab-wardrobe", T("moreTabWardrobe"));
+    setText("more-tab-stats", T("moreTabStats"));
+    setText("more-tab-settings", T("moreTabSettings"));
+
+    setText("stats-sub-summary", T("statsSubSummary"));
+    setText("stats-sub-albums", T("statsSubAlbums"));
     setText("lbl-stat-total", T("statTotalCorrect"));
-    setText("lbl-stat-py", T("statPyMaster"));
-    setText("lbl-stat-wd", T("statWdMaster"));
-    setText("lbl-stat-math", T("statMathCorrect"));
+    setText("lbl-stat-mastered", T("statMastered"));
     setText("lbl-stat-badge", T("statBadgeCount"));
-    setText("lbl-friends-title", T("friendsTitle"));
-    setText("lbl-friends-sub", T("friendsSub"));
-    setText("lbl-packs-title", T("packsTitle"));
-    setText("lbl-packs-hint", T("packsHint"));
-    setText("lbl-badges-title", T("badgesTitle"));
-    setText("lbl-rename-title", T("renameTitle"));
-    setText("lbl-parent-title", T("parentTitle"));
-    setText("lbl-parent-hint", T("parentHint"));
+
+    setText("set-sub-general", T("setSubGeneral"));
+    setText("set-sub-packs", T("setSubPacks"));
+    setText("set-sub-names", T("setSubNames"));
     setText("btn-parent-lang", T("parentSwitchLang"));
     setText("lbl-parent-eye", T("parentEyeLabel"));
     setText("eye-opt-15", T("eyeOpt15"));
@@ -394,441 +448,578 @@ window.MeowApp = (function () {
     setText("eye-opt-0", T("eyeOpt0"));
     setText("btn-parent-gift", T("parentGiftBtn"));
     setText("btn-parent-reset", T("parentResetBtn"));
+    setText("lbl-reset-hint", T("resetHint"));
     setText("pm-title", T("pmTitle"));
     setText("pm-cancel", T("pmCancel"));
   }
 
+  function toggleLang() {
+    var next = window.MeowI18n.getLang() === "zh" ? "en" : "zh";
+    state.lang = next;
+    if (next === "en" && CAT_NAMES_ZH.indexOf(state.catName) >= 0) state.catName = "Mochi";
+    else if (next === "zh" && CAT_NAMES_EN.indexOf(state.catName) >= 0) state.catName = "汤圆";
+    window.MeowI18n.setLang(next);
+    saveState();
+
+    applyStaticLabels();
+    setSpeechByKey("speechWelcomePy", "speechWelcomeCn");
+    refreshAllVisible();
+  }
+
+  function refreshAllVisible() {
+    refreshTopBar();
+    if (currentTab === "home") refreshHome();
+    else if (currentTab === "play") {
+      if (activePlaySub === "menu") refreshPlayMenu();
+      else if (activePlaySub === "quiz" && quiz.active) renderCurrentQuestion();
+    } else if (currentTab === "garden") refreshGarden();
+    else if (currentTab === "more") refreshMore();
+  }
+
+  // ==================== 界面渲染 ====================
   function refreshTopBar() {
     var stage = MeowArt.getStageByExp(state.exp);
-    var stageTitle = window.MeowI18n.getStageTitle(stage.level);
     var nextStage = MeowArt.getNextStage(stage.level);
 
     setText("ui-cat-name", state.catName);
-    setText("ui-cat-stage", "Lv." + stage.level + " " + stageTitle);
+    setText("ui-cat-stage", "Lv." + stage.level + " " + window.MeowI18n.getStageTitle(stage.level));
+    setText("ui-water-count", String(state.waterDrops || 0));
     setText("ui-fish-count", String(state.fish));
-    setText("ui-quiz-fish", String(state.fish));
-
     setText("ui-hunger-text", state.hunger + "%");
-    $("ui-hunger-bar").style.width = state.hunger + "%";
     setText("ui-mood-text", state.mood + "%");
-    $("ui-mood-bar").style.width = state.mood + "%";
 
+    var hb = $("ui-hunger-bar"); if (hb) hb.style.width = state.hunger + "%";
+    var mb = $("ui-mood-bar"); if (mb) mb.style.width = state.mood + "%";
+
+    var expPct = 100;
+    var expTxt = T("maxLevel");
     if (nextStage) {
-      var span = nextStage.minExp - stage.minExp;
-      var pct = clamp(Math.floor(((state.exp - stage.minExp) / span) * 100), 0, 100);
-      setText("ui-exp-text", state.exp + "/" + nextStage.minExp);
-      $("ui-exp-bar").style.width = pct + "%";
-    } else {
-      setText("ui-exp-text", T("maxLevel"));
-      $("ui-exp-bar").style.width = "100%";
+      var curSpan = state.exp - stage.minExp;
+      var totalSpan = nextStage.minExp - stage.minExp;
+      expPct = clamp(Math.round((curSpan / totalSpan) * 100), 0, 100);
+      expTxt = state.exp + "/" + nextStage.minExp;
     }
+    setText("ui-exp-text", expTxt);
+    var eb = $("ui-exp-bar"); if (eb) eb.style.width = expPct + "%";
   }
 
   function refreshHome() {
     var stage = MeowArt.getStageByExp(state.exp);
+    var guestId = getGuestFriendId();
+    setText("ui-cat-stage-svg", MeowArt.renderCatSVG(currentCatMood, stage.level, state.wornGears, guestId, state.garden.placedFlower));
     setText("ui-speech-py", currentSpeech.py);
     setText("ui-speech-cn", currentSpeech.cn);
-    setText("ui-cat-stage-svg", MeowArt.renderCatSVG(currentCatMood, stage.level, state.wornGears, getGuestFriendId()));
 
-    var goalMsg = T("dailyGoalLine", {
-      today: state.todayCorrect,
-      total: state.totalCorrect,
-      days: state.streakDays || 1,
-      water: state.waterDrops || 0
-    });
-    if (state.todayCorrect >= 20) goalMsg += " " + T("dailyGoalBadge3");
-    else if (state.todayCorrect >= 10) goalMsg += " " + T("dailyGoalBadge2");
-    else goalMsg += " " + T("dailyGoalBadge1");
-    setText("ui-daily-goal", goalMsg);
+    setText("btn-home-garden", T("goGardenBtn", { w: state.waterDrops || 0 }));
+    setText("ui-home-today", T("todayShort", { n: state.todayCorrect }) + " · " + state.streakDays + (window.MeowI18n.getLang() === "en" ? "d" : "天"));
 
-    if (state.wrongIds && state.wrongIds.length > 0) {
-      setText("ui-review-banner-btn", T("reviewBannerBtn", { count: state.wrongIds.length }));
-      setHidden("ui-review-banner", false);
+    var wrongCount = state.wrongIds ? state.wrongIds.length : 0;
+    if (wrongCount > 0) {
+      setText("ui-review-banner-btn", T("reviewShortBtn", { n: wrongCount }));
+      setHidden("ui-review-banner-btn", false);
     } else {
-      setHidden("ui-review-banner", true);
+      setHidden("ui-review-banner-btn", true);
     }
   }
 
   function refreshPlayMenu() {
-    for (var d = 1; d <= 3; d++) {
-      var btn = $("diff-btn-" + d);
-      if (btn) btn.className = "btn diff-btn" + (state.difficulty === d ? " diff-active" : "");
+    for (var i = 1; i <= 3; i++) {
+      var b = $("diff-btn-" + i);
+      if (b) b.className = "btn diff-btn" + (state.difficulty === i ? " diff-active" : "");
     }
-    $("cnt-btn-5").className = "btn diff-btn" + (state.roundSize === 5 ? " diff-active" : "");
-    $("cnt-btn-10").className = "btn diff-btn" + (state.roundSize === 10 ? " diff-active" : "");
-    setText("ui-diff-desc", T("diffDesc" + state.difficulty));
+    setText("cnt-toggle-btn", state.roundSize === 10 ? T("cnt10") : T("cnt5"));
 
-    var totalEnabled = window.MeowPackRegistry.countEnabledTotal(state.enabledPacks);
-    setText("lbl-mode-title", T("modeCardTitle", { total: totalEnabled }));
+    var coreBtn = $("play-tab-core");
+    var funBtn = $("play-tab-fun");
+    if (coreBtn) coreBtn.className = "btn diff-btn" + (playTab === "core" ? " diff-active" : "");
+    if (funBtn) funBtn.className = "btn diff-btn" + (playTab === "fun" ? " diff-active" : "");
+    setHidden("play-panel-core", playTab !== "core");
+    setHidden("play-panel-fun", playTab !== "fun");
 
-    var pyN = MeowQuestions.getPool("pinyin", state.enabledPacks).length;
-    var mnN = MeowQuestions.getPool("mandarin_en", state.enabledPacks).length;
-    var wdN = MeowQuestions.getPool("word", state.enabledPacks).length;
-    var trN = MeowQuestions.getPool("custom_qa", state.enabledPacks).length;
+    var pyCount = MeowQuestions.getPool("pinyin", state.enabledPacks).length;
+    var mnCount = MeowQuestions.getPool("mandarin_en", state.enabledPacks).length;
+    var wdCount = MeowQuestions.getPool("word", state.enabledPacks).length;
+    var qaCount = MeowQuestions.getPool("custom_qa", state.enabledPacks).length;
 
-    $("btn-mode-pinyin").className = "btn mode-btn" + (pyN < 4 ? " btn-disabled" : "");
-    setText("lbl-mode-pinyin-desc", pyN >= 4 ? T("modePinyinDesc", { n: pyN }) : T("modeNoPackHint"));
+    var btnPy = $("btn-mode-pinyin");
+    if (btnPy) btnPy.className = "btn mode-btn" + (pyCount < 4 ? " btn-disabled" : "");
+    var btnMn = $("btn-mode-mandarin");
+    if (btnMn) btnMn.className = "btn mode-btn" + (mnCount < 4 ? " btn-disabled" : "");
+    var btnWd = $("btn-mode-word");
+    if (btnWd) btnWd.className = "btn mode-btn" + (wdCount < 4 ? " btn-disabled" : "");
+    var btnQa = $("btn-mode-trivia");
+    if (btnQa) btnQa.className = "btn mode-btn" + (qaCount < 1 ? " btn-disabled" : "");
 
-    $("btn-mode-mandarin").className = "btn mode-btn" + (mnN < 4 ? " btn-disabled" : "");
-    setText("lbl-mode-mandarin-desc", mnN >= 4 ? T("modeMandarinDesc", { n: mnN }) : T("modeNoPackHint"));
-
-    $("btn-mode-word").className = "btn mode-btn" + (wdN < 4 ? " btn-disabled" : "");
-    setText("lbl-mode-word-desc", wdN >= 4 ? T("modeWordDesc", { n: wdN }) : T("modeNoPackHint"));
-
-    $("btn-mode-trivia").className = "btn mode-btn" + (trN < 1 ? " btn-disabled" : "");
-    setText("lbl-mode-trivia-desc", trN >= 1 ? T("modeTriviaDesc", { n: trN }) : T("modeNoPackHint"));
-
-    var wCnt = state.wrongIds ? state.wrongIds.length : 0;
-    $("btn-mode-review").className = "btn btn-sm btn-full" + (wCnt > 0 ? "" : " btn-disabled");
-    setText("ui-mode-review-desc", wCnt > 0 ? T("modeReviewHas", { n: wCnt }) : T("modeReviewEmpty"));
+    var wrongCount = state.wrongIds ? state.wrongIds.length : 0;
+    if (wrongCount > 0) {
+      setText("btn-mode-review", T("modeReviewName", { n: wrongCount }));
+      setHidden("play-review-wrap", false);
+    } else {
+      setHidden("play-review-wrap", true);
+    }
   }
 
-  function setShopSub(sub) {
-    shopSub = sub || "snacks";
-    var subs = ["snacks", "wardrobe", "garden"];
-    for (var i = 0; i < subs.length; i++) {
-      var s = subs[i];
-      setHidden("sub-shop-" + s, s !== shopSub);
-      var b = $("shop-tab-" + s);
-      if (b) b.className = "btn diff-btn" + (s === shopSub ? " diff-active" : "");
-    }
-    refreshShop();
+  function setPlayTab(tab) {
+    playTab = (tab === "fun") ? "fun" : "core";
+    refreshPlayMenu();
   }
 
-  function openGardenQuick() {
-    shopSub = "garden";
-    goTab("shop");
-  }
-
-  function refreshShop() {
-    var fHtml = '<table class="shop-table">';
-    var i, item, canBuy, btnClass, btnText;
-    for (i = 0; i < FOOD_ITEMS.length; i++) {
-      item = FOOD_ITEMS[i];
-      if (i % 2 === 0) fHtml += "<tr>";
-      canBuy = state.fish >= item.cost;
-      btnClass = canBuy ? "btn btn-sm btn-primary btn-full" : "btn btn-sm btn-disabled btn-full";
-      btnText = canBuy ? T("feedCostBtn", { c: item.cost }) : T("needFishBtn", { c: item.cost });
-      fHtml += '<td><div class="shop-item">';
-      fHtml += '<div class="shop-icon">' + P(item.icon) + '</div>';
-      fHtml += '<div class="shop-name">' + P(item.name) + '</div>';
-      fHtml += '<div class="shop-effect">' + T("foodEffect", { h: item.hunger, m: item.mood, e: item.exp }) + '</div>';
-      fHtml += '<button class="' + btnClass + '" onclick="MeowApp.buyFood(\'' + item.id + '\')">' + btnText + '</button>';
-      fHtml += '</div></td>';
-      if (i % 2 === 1) fHtml += "</tr>";
-    }
-    if (FOOD_ITEMS.length % 2 === 1) fHtml += "<td></td></tr>";
-    fHtml += "</table>";
-    setText("ui-shop-foods", fHtml);
-
-    var slotKeys = { head: "slotHead", neck: "slotNeck", dress: "slotDress", back: "slotBack", hand: "slotHand", face: "slotHead", room: "slotRoom" };
-    var gHtml = '<table class="shop-table">';
-    var owned, worn;
-    for (i = 0; i < GEAR_ITEMS.length; i++) {
-      item = GEAR_ITEMS[i];
-      if (i % 2 === 0) gHtml += "<tr>";
-      owned = !!state.ownedGears[item.id];
-      worn = !!state.wornGears[item.id];
-      if (owned) {
-        btnClass = worn ? "btn btn-sm btn-full" : "btn btn-sm btn-primary btn-full";
-        btnText = worn ? T("gearWornBtn") : T("gearWearBtn");
-      } else {
-        canBuy = state.fish >= item.cost;
-        btnClass = canBuy ? "btn btn-sm btn-primary btn-full" : "btn btn-sm btn-disabled btn-full";
-        btnText = canBuy ? T("gearBuyBtn", { c: item.cost }) : T("needFishBtn", { c: item.cost });
-      }
-      gHtml += '<td><div class="shop-item' + (owned ? ' shop-item-owned' : '') + '">';
-      gHtml += '<div class="slot-tag">' + T(slotKeys[item.slot] || "slotRoom") + '</div>';
-      gHtml += '<div class="shop-name">' + P(item.name) + '</div>';
-      gHtml += '<div class="shop-effect">' + P(item.desc) + '</div>';
-      gHtml += '<button class="' + btnClass + '" onclick="MeowApp.buyOrToggleGear(\'' + item.id + '\')">' + btnText + '</button>';
-      gHtml += '</div></td>';
-      if (i % 2 === 1) gHtml += "</tr>";
-    }
-    if (GEAR_ITEMS.length % 2 === 1) gHtml += "<td></td></tr>";
-    gHtml += "</table>";
-    setText("ui-shop-gears", gHtml);
-
+  // ==================== 视图 3：小花园（15 种花 + 翻页图鉴） ====================
+  function setGardenSub(sub) {
+    gardenSub = (sub === "album") ? "album" : "plant";
     refreshGarden();
   }
 
   function refreshGarden() {
-    var g = state.garden;
-    var flowers = window.MeowMini.FLOWERS;
-    var curFlower = flowers[0];
-    for (var i = 0; i < flowers.length; i++) {
-      if (flowers[i].id === g.activeSeed) { curFlower = flowers[i]; break; }
+    var list = window.MeowMini.FLOWERS;
+    var bloomedCount = countKeys(state.garden.bloomed);
+
+    setText("garden-tab-album", T("gardenTabAlbum", { ok: bloomedCount, total: list.length }));
+    var pBtn = $("garden-tab-plant");
+    var aBtn = $("garden-tab-album");
+    if (pBtn) pBtn.className = "btn diff-btn" + (gardenSub === "plant" ? " diff-active" : "");
+    if (aBtn) aBtn.className = "btn diff-btn" + (gardenSub === "album" ? " diff-active" : "");
+
+    setHidden("sub-garden-plant", gardenSub !== "plant");
+    setHidden("sub-garden-album", gardenSub !== "album");
+
+    if (gardenSub === "plant") {
+      renderGardenPlant();
+    } else {
+      renderGardenAlbum();
     }
-    var st = Math.min(3, g.water || 0);
+  }
+
+  function renderGardenPlant() {
+    var list = window.MeowMini.FLOWERS;
+    var idx = getFlowerIndex(state.garden.flowerId);
+    var curFlower = list[idx];
+    var st = getFlowerWater(curFlower.id);
+
+    setText("ui-garden-seed-pos", T("gardenSeedPos", { name: P(curFlower.name), cur: idx + 1, total: list.length }));
     setText("ui-garden-water", T("gardenWaterOwned", { w: state.waterDrops || 0 }));
     setText("ui-garden-pot", MeowArt.renderFlowerSVG(curFlower.id, st));
-    setText("ui-garden-stage-text", T("gardenStage" + st, { flower: P(curFlower.name) }));
+    setText("ui-seed-page", T("pageInfo", { cur: idx + 1, total: list.length }));
 
-    if (st >= 3) {
-      setText("ui-garden-tip-py", curFlower.tip.py);
-      setText("ui-garden-tip-txt", window.MeowI18n.getLang() === "en" ? curFlower.tip.en : curFlower.tip.zh);
-      setHidden("ui-garden-tip", false);
-    } else {
-      setHidden("ui-garden-tip", true);
-    }
+    if (st === 0) setText("ui-garden-stage-text", T("gardenStage0"));
+    else if (st === 1) setText("ui-garden-stage-text", T("gardenStage1"));
+    else if (st === 2) setText("ui-garden-stage-text", T("gardenStage2"));
+    else setText("ui-garden-stage-text", T("gardenStage3", { tip: P(curFlower.shortTip) }));
 
     var wBtn = $("btn-garden-water");
-    if (st < 3 && (state.waterDrops || 0) > 0) {
-      wBtn.className = "btn btn-primary btn-full";
-      wBtn.innerHTML = T("gardenWaterBtn", { w: state.waterDrops });
-    } else if (st >= 3) {
-      wBtn.className = "btn btn-sm btn-disabled btn-full";
-      wBtn.innerHTML = P(curFlower.name) + " ★";
+    if (wBtn) {
+      if (st >= 3) {
+        wBtn.className = "btn btn-full home-big-btn";
+        wBtn.innerHTML = T("gardenFullBtn");
+      } else if ((state.waterDrops || 0) > 0) {
+        wBtn.className = "btn btn-primary btn-full home-big-btn";
+        wBtn.innerHTML = T("gardenWaterBtn", { w: state.waterDrops });
+      } else {
+        wBtn.className = "btn btn-full home-big-btn";
+        wBtn.innerHTML = T("gardenNoWaterBtn");
+      }
+    }
+
+    if (st >= 3) {
+      setHidden("ui-garden-place-wrap", false);
+      var isPlaced = state.garden.placedFlower === curFlower.id;
+      var plBtn = $("btn-garden-place");
+      if (plBtn) {
+        plBtn.className = isPlaced ? "btn btn-primary btn-full" : "btn btn-full";
+        plBtn.innerHTML = isPlaced ? T("gardenPlacedBtn") : T("gardenPlaceBtn");
+      }
     } else {
-      wBtn.className = "btn btn-sm btn-disabled btn-full";
-      wBtn.innerHTML = T("gardenNoWaterBtn");
+      setHidden("ui-garden-place-wrap", true);
     }
+  }
 
-    var sHtml = "";
-    for (var j = 0; j < flowers.length; j++) {
-      var fl = flowers[j];
-      var cls = "seed-btn" + (fl.id === curFlower.id ? " seed-btn-active" : "");
-      sHtml += '<button class="' + cls + '" onclick="MeowApp.pickSeed(\'' + fl.id + '\')">' + P(fl.name) + (g.bloomed[fl.id] ? " ★" : "") + '</button>';
-    }
-    setText("ui-garden-seeds", sHtml);
+  function renderGardenAlbum() {
+    var list = window.MeowMini.FLOWERS;
+    var perPage = 6;
+    var totalPages = Math.ceil(list.length / perPage);
+    if (pages.gardenAlbum >= totalPages) pages.gardenAlbum = totalPages - 1;
+    if (pages.gardenAlbum < 0) pages.gardenAlbum = 0;
 
-    var okCnt = 0;
-    var aHtml = '<table class="album-grid">';
-    for (var k = 0; k < flowers.length; k++) {
-      var f = flowers[k];
-      var has = !!g.bloomed[f.id];
-      if (has) okCnt++;
-      if (k % 2 === 0) aHtml += "<tr>";
-      aHtml += '<td class="' + (has ? '' : 'album-locked') + '">';
-      aHtml += '<div class="album-icon">' + MeowArt.renderFlowerSVG(f.id, has ? 3 : 0) + '</div>';
-      aHtml += '<div><b>' + P(f.name) + '</b></div>';
-      aHtml += '</td>';
-      if (k % 2 === 1) aHtml += "</tr>";
+    var start = pages.gardenAlbum * perPage;
+    var slice = list.slice(start, start + perPage);
+    var html = '<table class="album-grid">';
+    for (var i = 0; i < slice.length; i++) {
+      var f = slice[i];
+      var has = !!state.garden.bloomed[f.id];
+      var isPlaced = state.garden.placedFlower === f.id;
+      if (i % 2 === 0) html += "<tr>";
+      html += '<td class="album-btn' + (has ? '' : ' album-locked') + '" onclick="MeowApp.selectFlowerFromAlbum(\'' + f.id + '\')">';
+      html += '<div class="album-icon">' + MeowArt.renderFlowerSVG(f.id, has ? 3 : getFlowerWater(f.id)) + '</div>';
+      html += '<div class="album-name">' + P(f.name) + '</div>';
+      html += '<div class="album-sub">' + (isPlaced ? T("gardenPlacedBtn") : (has ? T("gardenBloomTag") : (getFlowerWater(f.id) + "/3"))) + '</div>';
+      html += '</td>';
+      if (i % 2 === 1) html += "</tr>";
     }
-    if (flowers.length % 2 === 1) aHtml += "<td></td></tr>";
-    aHtml += "</table>";
-    setText("lbl-garden-album-title", T("gardenAlbumTitle", { ok: okCnt, total: flowers.length }));
-    setText("ui-garden-album", aHtml);
+    if (slice.length % 2 === 1) html += '<td style="border:none;background:transparent;"></td></tr>';
+    html += '</table>';
+    setText("ui-garden-album", html);
+    setText("ui-galbum-page", T("pageInfo", { cur: pages.gardenAlbum + 1, total: totalPages }));
+  }
+
+  function stepSeed(delta) {
+    var list = window.MeowMini.FLOWERS;
+    var idx = (getFlowerIndex(state.garden.flowerId) + delta + list.length) % list.length;
+    state.garden.flowerId = list[idx].id;
+    state.garden.water = getFlowerWater(state.garden.flowerId);
+    saveState();
+    refreshGarden();
+  }
+
+  function pickSeed(flowerId) {
+    state.garden.flowerId = flowerId;
+    state.garden.water = getFlowerWater(flowerId);
+    saveState();
+    refreshGarden();
+  }
+
+  function selectFlowerFromAlbum(flowerId) {
+    state.garden.flowerId = flowerId;
+    state.garden.water = getFlowerWater(flowerId);
+    gardenSub = "plant";
+    saveState();
+    refreshGarden();
   }
 
   function waterGarden() {
-    var g = state.garden;
-    if ((g.water || 0) >= 3 || (state.waterDrops || 0) <= 0) return;
+    var fid = state.garden.flowerId || "rose";
+    var cur = getFlowerWater(fid);
+    if (cur >= 3) {
+      stepSeed(1);
+      return;
+    }
+    if ((state.waterDrops || 0) <= 0) {
+      goTab("play");
+      return;
+    }
+
     state.waterDrops -= 1;
-    g.water = (g.water || 0) + 1;
-    if (g.water >= 3) {
-      g.bloomed[g.activeSeed] = (g.bloomed[g.activeSeed] || 0) + 1;
+    var nextW = cur + 1;
+    state.garden.progress[fid] = nextW;
+    state.garden.water = nextW;
+    if (nextW >= 3) {
+      state.garden.bloomed[fid] = true;
       state.fish += 3;
       state.exp += 6;
-      state.mood = clamp(state.mood + 10, 0, 100);
+      if (!state.garden.placedFlower) state.garden.placedFlower = fid;
     }
     saveState();
     refreshTopBar();
     refreshGarden();
   }
 
-  function pickSeed(seedId) {
-    state.garden.activeSeed = seedId;
-    state.garden.water = state.garden.bloomed[seedId] ? 3 : 0;
+  function placeCurrentFlower() {
+    var fid = state.garden.flowerId;
+    if (!state.garden.bloomed[fid]) return;
+    if (state.garden.placedFlower === fid) state.garden.placedFlower = null;
+    else state.garden.placedFlower = fid;
     saveState();
     refreshGarden();
   }
 
-  function refreshStats() {
-    var pyTotal = MeowQuestions.getPool("pinyin", state.enabledPacks).length +
-      MeowQuestions.getPool("mandarin_en", state.enabledPacks).length;
-    var wdTotal = MeowQuestions.getPool("word", state.enabledPacks).length;
+  // ==================== 视图 4：更多（零食 / 衣橱 / 战绩 / 设置与重置） ====================
+  function setMoreSub(sub) {
+    moreSub = sub;
+    refreshMore();
+  }
 
-    setText("stat-total-correct", String(state.totalCorrect));
-    setText("stat-today-correct", String(state.todayCorrect));
-    setText("lbl-stat-today", T("statTodayStreak", { d: state.streakDays || 1 }));
-    setText("stat-py-master", countKeys(state.masteredPy) + "/" + pyTotal);
-    setText("stat-wd-master", countKeys(state.masteredWd) + "/" + wdTotal);
-    setText("stat-math-correct", String(state.mathCorrect || 0));
+  function setStatsSub(sub) {
+    statsSub = (sub === "albums") ? "albums" : "summary";
+    refreshStatsPanel();
+  }
 
-    // 好朋友纪念册
-    var friends = window.MeowMini.FRIENDS;
-    var fHtml = '<table class="album-grid">';
-    for (var fi = 0; fi < friends.length; fi++) {
-      var fr = friends[fi];
-      var fOk = state.totalCorrect >= fr.unlockAt;
-      if (fi % 2 === 0) fHtml += "<tr>";
-      fHtml += '<td class="' + (fOk ? '' : 'album-locked') + '">';
-      fHtml += '<div class="album-icon">' + MeowArt.renderFriendSVG(fr.id) + '</div>';
-      fHtml += '<div><b>' + P(fr.name) + '</b></div>';
-      fHtml += '<div style="font-size:0.75em;">' + (fOk ? "★ " + T("badgeUnlocked") : P(fr.desc)) + '</div>';
-      fHtml += '</td>';
-      if (fi % 2 === 1) fHtml += "</tr>";
+  function setSettingsSub(sub) {
+    settingsSub = sub;
+    refreshSettingsPanel();
+  }
+
+  function refreshMore() {
+    var subs = ["snacks", "wardrobe", "stats", "settings"];
+    for (var i = 0; i < subs.length; i++) {
+      var s = subs[i];
+      var b = $("more-tab-" + s);
+      if (b) b.className = "btn diff-btn" + (moreSub === s ? " diff-active" : "");
+      setHidden("sub-more-" + s, moreSub !== s);
     }
-    fHtml += "</table>";
-    setText("ui-friends-album", fHtml);
+    if (moreSub === "snacks") renderSnacks();
+    else if (moreSub === "wardrobe") renderWardrobe();
+    else if (moreSub === "stats") refreshStatsPanel();
+    else if (moreSub === "settings") refreshSettingsPanel();
+  }
 
-    // 甜品图鉴
-    var desserts = window.MeowMini.DESSERTS;
-    var dOk = 0;
-    var dHtml = '<table class="album-grid">';
-    for (var di = 0; di < desserts.length; di++) {
-      var ds = desserts[di];
-      var baked = state.desserts[ds.id] || 0;
-      if (baked > 0) dOk++;
-      if (di % 2 === 0) dHtml += "<tr>";
-      dHtml += '<td class="' + (baked > 0 ? '' : 'album-locked') + '">';
-      dHtml += '<div class="album-icon">' + MeowArt.renderDessertSVG(ds.id) + '</div>';
-      dHtml += '<div><b>' + (window.MeowI18n.getLang() === "en" ? ds.en : ds.zh) + '</b>' + (baked > 0 ? (' ×' + baked) : '') + '</div>';
-      dHtml += '</td>';
-      if (di % 2 === 1) dHtml += "</tr>";
+  function renderSnacks() {
+    var html = '<table class="shop-table">';
+    for (var i = 0; i < FOOD_ITEMS.length; i++) {
+      var item = FOOD_ITEMS[i];
+      var canBuy = state.fish >= item.cost;
+      var btnClass = canBuy ? "btn btn-sm btn-primary btn-full" : "btn btn-sm btn-disabled btn-full";
+      var btnText = canBuy ? T("feedCostBtn", { c: item.cost }) : T("needFishBtn", { c: item.cost });
+      if (i % 2 === 0) html += "<tr>";
+      html += '<td><div class="shop-item">';
+      html += '<div class="shop-name">' + P(item.name) + '</div>';
+      html += '<div class="shop-effect">' + T("foodEffect", { h: item.hunger, m: item.mood, e: item.exp }) + '</div>';
+      html += '<button class="' + btnClass + '" onclick="MeowApp.buyFood(\'' + item.id + '\')">' + btnText + '</button>';
+      html += '</div></td>';
+      if (i % 2 === 1) html += "</tr>";
     }
-    dHtml += "</table>";
-    setText("lbl-desserts-title", T("dessertsTitle", { ok: dOk, total: desserts.length }));
-    setText("ui-desserts-album", dHtml);
+    html += "</table>";
+    setText("ui-shop-foods", html);
+  }
 
-    // 12 枚荣誉勋章墙
+  function renderWardrobe() {
+    var slotKeys = { head: "slotHead", neck: "slotNeck", dress: "slotDress", back: "slotBack", hand: "slotHand", face: "slotHead", room: "slotRoom" };
+    var perPage = 4;
+    var totalPages = Math.ceil(GEAR_ITEMS.length / perPage);
+    if (pages.wardrobe >= totalPages) pages.wardrobe = totalPages - 1;
+    if (pages.wardrobe < 0) pages.wardrobe = 0;
+
+    var start = pages.wardrobe * perPage;
+    var slice = GEAR_ITEMS.slice(start, start + perPage);
+    var html = '<table class="shop-table">';
+    for (var i = 0; i < slice.length; i++) {
+      var item = slice[i];
+      var owned = !!state.ownedGears[item.id];
+      var worn = !!state.wornGears[item.id];
+      var canBuy = state.fish >= item.cost;
+      var btnClass, btnText;
+      if (owned) {
+        btnClass = worn ? "btn btn-sm btn-primary btn-full" : "btn btn-sm btn-full";
+        btnText = worn ? T("gearWornBtn") : T("gearWearBtn");
+      } else {
+        btnClass = canBuy ? "btn btn-sm btn-full" : "btn btn-sm btn-disabled btn-full";
+        btnText = canBuy ? T("gearBuyBtn", { c: item.cost }) : T("needFishBtn", { c: item.cost });
+      }
+      if (i % 2 === 0) html += "<tr>";
+      html += '<td><div class="shop-item' + (owned ? ' shop-item-owned' : '') + '">';
+      html += '<div class="slot-tag">' + T(slotKeys[item.slot] || "slotRoom") + '</div>';
+      html += '<div class="shop-name">' + P(item.name) + '</div>';
+      html += '<div style="margin-top: 12px;"><button class="' + btnClass + '" onclick="MeowApp.buyOrToggleGear(\'' + item.id + '\')">' + btnText + '</button></div>';
+      html += '</div></td>';
+      if (i % 2 === 1) html += "</tr>";
+    }
+    if (slice.length % 2 === 1) html += '<td></td></tr>';
+    html += "</table>";
+    setText("ui-shop-gears", html);
+    setText("ui-gear-page", T("pageInfo", { cur: pages.wardrobe + 1, total: totalPages }));
+  }
+
+  function refreshStatsPanel() {
+    var bSum = $("stats-sub-summary");
+    var bAlb = $("stats-sub-albums");
+    if (bSum) bSum.className = "btn btn-sm btn-full" + (statsSub === "summary" ? " diff-active" : "");
+    if (bAlb) bAlb.className = "btn btn-sm btn-full" + (statsSub === "albums" ? " diff-active" : "");
+    setHidden("panel-stats-summary", statsSub !== "summary");
+    setHidden("panel-stats-albums", statsSub !== "albums");
+
     var unlockedCount = 0;
-    var bHtml = '<table class="badge-table">';
-    for (var i = 0; i < BADGES.length; i++) {
-      var b = BADGES[i];
-      var ok = b.check(state);
-      if (ok) unlockedCount++;
-      if (i % 3 === 0) bHtml += "<tr>";
-      bHtml += '<td><div class="badge-card' + (ok ? ' badge-unlocked' : '') + '">';
-      bHtml += '<span class="badge-star">' + (ok ? "★" : "☆") + '</span>';
-      bHtml += '<span class="badge-name">' + P(b.name) + '</span>';
-      bHtml += '<span class="badge-cond">' + (ok ? T("badgeUnlocked") : P(b.cond)) + '</span>';
-      bHtml += '</div></td>';
-      if (i % 3 === 2) bHtml += "</tr>";
+    for (var bi = 0; bi < BADGES.length; bi++) {
+      if (BADGES[bi].check(state)) unlockedCount++;
     }
-    bHtml += "</table>";
-    setText("ui-badges-wall", bHtml);
-    setText("stat-badge-count", unlockedCount + "/" + BADGES.length);
 
-    // 题库包管理
-    var packs = window.MeowPackRegistry.listAll();
-    var pHtml = "";
-    for (var pIdx = 0; pIdx < packs.length; pIdx++) {
-      var pk = packs[pIdx];
-      var on = window.MeowPackRegistry.isEnabled(pk, state.enabledPacks);
-      pHtml += '<div class="pack-row' + (on ? '' : ' pack-row-off') + '"><table class="pack-table"><tr>';
-      pHtml += '<td><div class="pack-title">' + P(pk.title) + '</div>';
-      pHtml += '<div class="pack-desc">' + P(pk.desc) + ' (' + T("packCountUnit", { n: pk.items.length }) + ')</div></td>';
-      pHtml += '<td style="width: 28%; text-align: right;">';
-      pHtml += '<button class="btn btn-sm ' + (on ? 'btn-primary' : '') + '" onclick="MeowApp.togglePack(\'' + pk.id + '\')">' + (on ? T("packEnabled") : T("packDisabled")) + '</button>';
-      pHtml += '</td></tr></table></div>';
-    }
-    setText("ui-packs-list", pHtml);
+    if (statsSub === "summary") {
+      setText("stat-total-correct", String(state.totalCorrect));
+      setText("stat-today-correct", String(state.todayCorrect));
+      setText("lbl-stat-today", T("statTodayStreak", { d: state.streakDays || 1 }));
+      setText("stat-mastered", String(countKeys(state.masteredPy) + countKeys(state.masteredWd)));
+      setText("stat-badge-count", unlockedCount + "/" + BADGES.length);
 
-    // 猫名选择
-    var names = window.MeowI18n.getLang() === "en" ? CAT_NAMES_EN : CAT_NAMES_ZH;
-    var nHtml = "";
-    for (var j = 0; j < names.length; j++) {
-      var nm = names[j];
-      var cls = "name-choice-btn" + (state.catName === nm ? " name-choice-active" : "");
-      nHtml += '<button class="' + cls + '" onclick="MeowApp.setCatName(\'' + nm + '\')">' + nm + '</button>';
-    }
-    setText("ui-name-choices", nHtml);
+      var perPage = 6;
+      var totalPages = Math.ceil(BADGES.length / perPage);
+      if (pages.badges >= totalPages) pages.badges = totalPages - 1;
+      if (pages.badges < 0) pages.badges = 0;
+      var slice = BADGES.slice(pages.badges * perPage, pages.badges * perPage + perPage);
 
-    // 护眼提醒按钮高亮
-    var eOpts = [15, 20, 0];
-    for (var ei = 0; ei < eOpts.length; ei++) {
-      var eb = $("eye-opt-" + eOpts[ei]);
-      if (eb) eb.className = "btn diff-btn" + (state.eyeRestMinutes === eOpts[ei] ? " diff-active" : "");
+      var bHtml = '<table class="badge-table">';
+      for (var j = 0; j < slice.length; j++) {
+        var b = slice[j];
+        var ok = b.check(state);
+        if (j % 2 === 0) bHtml += "<tr>";
+        bHtml += '<td><div class="badge-card' + (ok ? ' badge-unlocked' : '') + '">';
+        bHtml += '<span class="badge-name">' + (ok ? "★ " : "☆ ") + P(b.name) + '</span>';
+        bHtml += '<span class="badge-cond">' + (ok ? T("badgeUnlocked") : P(b.cond)) + '</span>';
+        bHtml += '</div></td>';
+        if (j % 2 === 1) bHtml += "</tr>";
+      }
+      bHtml += '</table>';
+      setText("ui-badges-wall", bHtml);
+      setText("ui-badge-page", T("pageInfo", { cur: pages.badges + 1, total: totalPages }));
+    } else {
+      // 动物闺蜜（4位一排）
+      var friends = window.MeowMini.FRIENDS;
+      var fHtml = '<table class="album-grid"><tr>';
+      for (var fi = 0; fi < friends.length; fi++) {
+        var fr = friends[fi];
+        var fOk = state.totalCorrect >= fr.unlockAt;
+        fHtml += '<td style="width:25%;" class="' + (fOk ? '' : 'album-locked') + '">';
+        fHtml += '<div class="album-icon-sm">' + MeowArt.renderFriendSVG(fr.id) + '</div>';
+        fHtml += '<div class="album-sub" style="font-weight:bold;">' + P(fr.name) + '</div>';
+        fHtml += '</td>';
+      }
+      fHtml += '</tr></table>';
+      setText("ui-friends-album", fHtml);
+
+      // 12 甜品图鉴（每页 6 款翻页）
+      var dList = window.MeowMini.DESSERTS;
+      var dDone = 0;
+      for (var di = 0; di < dList.length; di++) {
+        if ((state.desserts[dList[di].id] || 0) > 0) dDone++;
+      }
+      setText("lbl-desserts-title", T("dessertsTitle", { ok: dDone, total: dList.length }));
+
+      var dPer = 6;
+      var dTotalPages = Math.ceil(dList.length / dPer);
+      if (pages.desserts >= dTotalPages) pages.desserts = dTotalPages - 1;
+      if (pages.desserts < 0) pages.desserts = 0;
+      var dSlice = dList.slice(pages.desserts * dPer, pages.desserts * dPer + dPer);
+
+      var dHtml = '<table class="album-grid album-grid-3">';
+      for (var k = 0; k < dSlice.length; k++) {
+        var ds = dSlice[k];
+        var cnt = state.desserts[ds.id] || 0;
+        if (k % 3 === 0) dHtml += "<tr>";
+        dHtml += '<td class="' + (cnt > 0 ? '' : 'album-locked') + '">';
+        dHtml += '<div class="album-icon-sm">' + MeowArt.renderDessertSVG(ds.id) + '</div>';
+        dHtml += '<div class="album-sub" style="font-weight:bold;">' + (window.MeowI18n.getLang() === "en" ? ds.en : ds.zh) + '</div>';
+        dHtml += '</td>';
+        if (k % 3 === 2) dHtml += "</tr>";
+      }
+      dHtml += '</table>';
+      setText("ui-desserts-album", dHtml);
+      setText("ui-dessert-page", T("pageInfo", { cur: pages.desserts + 1, total: dTotalPages }));
     }
   }
 
-  // ==================== 导航与专注模式 ====================
+  function refreshSettingsPanel() {
+    var subs = ["general", "packs", "names"];
+    for (var i = 0; i < subs.length; i++) {
+      var s = subs[i];
+      var b = $("set-sub-" + s);
+      if (b) b.className = "btn btn-sm btn-full" + (settingsSub === s ? " diff-active" : "");
+      setHidden("panel-set-" + s, settingsSub !== s);
+    }
+
+    if (settingsSub === "general") {
+      var eOpts = [15, 20, 0];
+      for (var ei = 0; ei < eOpts.length; ei++) {
+        var eb = $("eye-opt-" + eOpts[ei]);
+        if (eb) eb.className = "btn diff-btn" + (state.eyeRestMinutes === eOpts[ei] ? " diff-active" : "");
+      }
+    } else if (settingsSub === "packs") {
+      var packs = window.MeowPackRegistry ? window.MeowPackRegistry.listAll() : [];
+      var perPage = 4;
+      var totalPages = Math.max(1, Math.ceil(packs.length / perPage));
+      if (pages.packs >= totalPages) pages.packs = totalPages - 1;
+      if (pages.packs < 0) pages.packs = 0;
+      var slice = packs.slice(pages.packs * perPage, pages.packs * perPage + perPage);
+
+      var pHtml = "";
+      for (var pi = 0; pi < slice.length; pi++) {
+        var pk = slice[pi];
+        var on = !!state.enabledPacks[pk.id];
+        pHtml += '<div class="pack-row' + (on ? '' : ' pack-row-off') + '"><table class="pack-table"><tr>';
+        pHtml += '<td><div class="pack-title">' + P(pk.title) + '</div>';
+        pHtml += '<div class="pack-desc">' + T("packCountUnit", { n: pk.items.length }) + '</div></td>';
+        pHtml += '<td style="text-align:right; width: 150px;">';
+        pHtml += '<button class="btn btn-sm ' + (on ? 'btn-primary' : '') + '" onclick="MeowApp.togglePack(\'' + pk.id + '\')">' + (on ? T("packEnabled") : T("packDisabled")) + '</button>';
+        pHtml += '</td></tr></table></div>';
+      }
+      setText("ui-packs-list", pHtml);
+      setText("ui-pack-page", T("pageInfo", { cur: pages.packs + 1, total: totalPages }));
+    } else if (settingsSub === "names") {
+      var nameList = window.MeowI18n.getLang() === "en" ? CAT_NAMES_EN : CAT_NAMES_ZH;
+      var nHtml = "";
+      for (var ni = 0; ni < nameList.length; ni++) {
+        var nm = nameList[ni];
+        var cls = (nm === state.catName) ? "name-choice-btn name-choice-active" : "name-choice-btn";
+        nHtml += '<button class="' + cls + '" onclick="MeowApp.setCatName(\'' + nm + '\')">' + nm + '</button>';
+      }
+      setText("ui-name-choices", nHtml);
+    }
+  }
+
+  function turnPage(key, delta) {
+    if (!pages.hasOwnProperty(key)) return;
+    var total = 1;
+    if (key === "gardenAlbum") total = Math.ceil(window.MeowMini.FLOWERS.length / 6);
+    else if (key === "wardrobe") total = Math.ceil(GEAR_ITEMS.length / 4);
+    else if (key === "badges") total = Math.ceil(BADGES.length / 6);
+    else if (key === "desserts") total = Math.ceil(window.MeowMini.DESSERTS.length / 6);
+    else if (key === "packs") {
+      var packs = window.MeowPackRegistry ? window.MeowPackRegistry.listAll() : [];
+      total = Math.max(1, Math.ceil(packs.length / 4));
+    }
+    pages[key] = (pages[key] + delta + total) % total;
+    if (key === "gardenAlbum") refreshGarden();
+    else refreshMore();
+  }
+
+  // ==================== 导航控制 ====================
   function showPlaySub(subName) {
     activePlaySub = subName;
-    var subs = ["menu", "quiz", "summary", "cafe", "memory", "pattern", "clock", "story-menu", "story-read"];
-    for (var i = 0; i < subs.length; i++) {
-      setHidden("sub-play-" + subs[i], subs[i] !== subName);
+    var all = ["menu", "quiz", "summary", "cafe", "memory", "pattern", "clock"];
+    for (var i = 0; i < all.length; i++) {
+      setHidden("sub-play-" + all[i], all[i] !== subName);
     }
-    var inFocus = (subName !== "menu" && subName !== "summary" && subName !== "story-menu");
-    setHidden("ui-top-bar", inFocus);
-    setHidden("ui-bottom-tabs", inFocus);
-    setHidden("ui-bottom-quiz", !inFocus);
+    updateFocusChrome();
+  }
+
+  function goTab(tabName) {
+    // 兼容旧版 Tab 名映射
+    if (tabName === "shop") { tabName = "more"; moreSub = "wardrobe"; }
+    else if (tabName === "stats") { tabName = "more"; moreSub = "stats"; }
+
+    currentTab = tabName;
+    var tabs = ["home", "play", "garden", "more"];
+    for (var i = 0; i < tabs.length; i++) {
+      var t = tabs[i];
+      setHidden("view-" + t, t !== tabName);
+      var nb = $("nav-" + t);
+      if (nb) nb.className = "nav-btn" + (t === tabName ? " nav-btn-active" : "");
+    }
+
+    if (tabName === "home") {
+      if (activePlaySub !== "menu") { quiz.active = false; activePlaySub = "menu"; }
+      refreshHome();
+    } else if (tabName === "play") {
+      if (!isInActiveGame()) {
+        showPlaySub("menu");
+        refreshPlayMenu();
+      }
+    } else if (tabName === "garden") {
+      refreshGarden();
+    } else if (tabName === "more") {
+      refreshMore();
+    }
+
+    updateFocusChrome();
+    window.scrollTo(0, 0);
   }
 
   function exitPlaySub() {
     quiz.active = false;
     showPlaySub("menu");
     refreshPlayMenu();
-    refreshTopBar();
-  }
-
-  function goTab(tabName) {
-    currentTab = tabName;
-    if (tabName !== "play") {
-      quiz.active = false;
-      setHidden("ui-top-bar", false);
-      setHidden("ui-bottom-tabs", false);
-      setHidden("ui-bottom-quiz", true);
-    }
-    var tabs = ["home", "play", "shop", "stats"];
-    for (var i = 0; i < tabs.length; i++) {
-      var t = tabs[i];
-      setHidden("view-" + t, t !== tabName);
-      var nav = $("nav-" + t);
-      if (nav) nav.className = "nav-btn" + (t === tabName ? " nav-btn-active" : "");
-    }
-
-    if (tabName === "home") {
-      if (currentCatMood !== "eat" && currentCatMood !== "pet" && currentCatMood !== "cheer" &&
-          currentCatMood !== "bath" && currentCatMood !== "brush" && currentCatMood !== "tuck") {
-        currentCatMood = getDefaultMood();
-        if (currentCatMood === "hungry") setSpeechByKey("speechHungryPy", "speechHungryCn");
-      }
-      refreshHome();
-    } else if (tabName === "play") {
-      if (!quiz.active && activePlaySub === "menu") {
-        showPlaySub("menu");
-        refreshPlayMenu();
-      } else if (!quiz.active && activePlaySub === "summary") {
-        showPlaySub("summary");
-      } else {
-        showPlaySub(activePlaySub);
-      }
-    } else if (tabName === "shop") {
-      setShopSub(shopSub);
-    } else if (tabName === "stats") {
-      refreshStats();
-    }
-    refreshTopBar();
+    checkEyeRestReminder();
     window.scrollTo(0, 0);
   }
 
-  function toggleLang() {
-    var next = window.MeowI18n.getLang() === "zh" ? "en" : "zh";
-    state.lang = next;
-    window.MeowI18n.setLang(next);
-    if (next === "en" && state.catName === "汤圆") state.catName = "Mochi";
-    if (next === "zh" && state.catName === "Mochi") state.catName = "汤圆";
-    saveState();
-
-    setSpeechByKey("speechWelcomePy", "speechWelcomeCn");
-    applyStaticLabels();
-    refreshTopBar();
-    if (currentTab === "home") refreshHome();
-    else if (currentTab === "play") {
-      if (activePlaySub === "quiz") renderCurrentQuestion();
-      else if (activePlaySub === "menu") refreshPlayMenu();
-      else if (activePlaySub === "story-menu") openStoryMenu();
-    } else if (currentTab === "shop") refreshShop();
-    else if (currentTab === "stats") refreshStats();
-  }
-
   function togglePack(packId) {
-    var pk = window.MeowPackRegistry.getById(packId);
-    if (!pk) return;
-    state.enabledPacks[packId] = !window.MeowPackRegistry.isEnabled(pk, state.enabledPacks);
+    state.enabledPacks[packId] = !state.enabledPacks[packId];
     saveState();
-    refreshStats();
+    refreshSettingsPanel();
   }
 
+  // ==================== 小猫互动、过家家与商店 ====================
   function petCat() {
-    currentCatMood = "pet";
     var talks = window.MeowI18n.getPetTalks();
-    currentSpeech = talks[petTalkIndex % talks.length];
-    petTalkIndex++;
-    state.mood = clamp(state.mood + 3, 0, 100);
+    var pickTalk = talks[Math.floor(Math.random() * talks.length)];
+    currentCatMood = "pet";
+    currentSpeech = pickTalk;
+    state.mood = clamp(state.mood + 2, 0, 100);
     saveState();
     refreshTopBar();
     refreshHome();
@@ -838,7 +1029,7 @@ window.MeowApp = (function () {
     state.careCount = (state.careCount || 0) + 1;
     if (action === "bath") {
       currentCatMood = "bath";
-      state.mood = clamp(state.mood + 12, 0, 100);
+      state.mood = clamp(state.mood + 8, 0, 100);
       setSpeechByKey("speechBathPy", "speechBathCn");
     } else if (action === "brush") {
       currentCatMood = "brush";
@@ -846,8 +1037,8 @@ window.MeowApp = (function () {
       setSpeechByKey("speechBrushPy", "speechBrushCn");
     } else if (action === "tuck") {
       currentCatMood = "tuck";
-      state.mood = clamp(state.mood + 8, 0, 100);
-      sessionStartMs = new Date().getTime(); // 哄睡同时顺便重置护眼计时
+      state.mood = clamp(state.mood + 6, 0, 100);
+      sessionStartMs = new Date().getTime();
       setSpeechByKey("speechTuckPy", "speechTuckCn");
     }
     saveState();
@@ -855,9 +1046,7 @@ window.MeowApp = (function () {
     refreshHome();
   }
 
-  function quickFeed() {
-    buyFood("fish", true);
-  }
+  function quickFeed() { buyFood("fish", true); }
 
   function buyFood(foodId, stayHome) {
     var item = null;
@@ -888,7 +1077,7 @@ window.MeowApp = (function () {
       currentSpeech = { py: P(item.py), cn: P(item.cn) };
     }
     refreshTopBar();
-    if (stayHome || currentTab === "shop") goTab("home");
+    if (stayHome || currentTab === "more") goTab("home");
     else refreshHome();
   }
 
@@ -911,13 +1100,10 @@ window.MeowApp = (function () {
     }
 
     if (state.ownedGears[gearId]) {
-      if (state.wornGears[gearId]) {
-        state.wornGears[gearId] = false;
-      } else {
-        applySlotWear(item);
-      }
+      if (state.wornGears[gearId]) state.wornGears[gearId] = false;
+      else applySlotWear(item);
       saveState();
-      refreshShop();
+      renderWardrobe();
       return;
     }
 
@@ -934,11 +1120,12 @@ window.MeowApp = (function () {
   }
 
   function setDifficulty(level) { state.difficulty = level; saveState(); refreshPlayMenu(); }
+  function toggleRoundSize() { state.roundSize = (state.roundSize === 10) ? 5 : 10; saveState(); refreshPlayMenu(); }
   function setRoundSize(size) { state.roundSize = (size === 10) ? 10 : 5; saveState(); refreshPlayMenu(); }
-  function setCatName(name) { state.catName = name; saveState(); refreshTopBar(); refreshStats(); }
-  function setEyeRest(mins) { state.eyeRestMinutes = mins; sessionStartMs = new Date().getTime(); saveState(); refreshStats(); }
+  function setCatName(name) { state.catName = name; saveState(); refreshTopBar(); refreshSettingsPanel(); }
+  function setEyeRest(mins) { state.eyeRestMinutes = mins; sessionStartMs = new Date().getTime(); saveState(); refreshSettingsPanel(); }
 
-  // ==================== 1. 标准答题闯关 ====================
+  // ==================== 1. 标准学科答题闯关 ====================
   function startQuiz(mode) {
     if (mode === "review" && (!state.wrongIds || state.wrongIds.length === 0)) return;
     if (mode === "pinyin" && MeowQuestions.getPool("pinyin", state.enabledPacks).length < 4) return;
@@ -946,29 +1133,28 @@ window.MeowApp = (function () {
     if (mode === "word" && MeowQuestions.getPool("word", state.enabledPacks).length < 4) return;
     if (mode === "trivia" && MeowQuestions.getPool("custom_qa", state.enabledPacks).length < 1) return;
 
-    var oldStage = MeowArt.getStageByExp(state.exp);
-    var count = state.roundSize || 5;
-    if (mode === "review" && state.wrongIds.length < count) count = state.wrongIds.length;
+    var count = state.roundSize === 10 ? 10 : 5;
+    if (mode === "review") count = Math.min(count, state.wrongIds.length);
+
+    var masteryMap = {};
+    var mk;
+    for (mk in state.masteredPy) { if (state.masteredPy.hasOwnProperty(mk)) masteryMap[mk] = 1; }
+    for (mk in state.masteredWd) { if (state.masteredWd.hasOwnProperty(mk)) masteryMap[mk] = 1; }
+
+    var qs = MeowQuestions.generateRound(mode, state.difficulty, state.wrongIds, count, masteryMap, [], state.enabledPacks);
+    if (!qs || qs.length === 0) return;
 
     quiz.active = true;
-    quiz.mode = mode || "mix";
-    quiz.questions = MeowQuestions.generateRound(
-      quiz.mode, state.difficulty, state.wrongIds, count,
-      state.masteryMap, state.recentIds, state.enabledPacks
-    );
+    quiz.mode = mode;
+    quiz.questions = qs;
     quiz.index = 0;
-    quiz.answered = false;
     quiz.correctCount = 0;
-    quiz.streak = 0;
     quiz.earnedFish = 0;
     quiz.earnedExp = 0;
-    quiz.oldLevel = oldStage.level;
-
-    for (var i = 0; i < quiz.questions.length; i++) {
-      if (quiz.questions[i].domain !== "math") state.recentIds.push(quiz.questions[i].baseId);
-    }
-    if (state.recentIds.length > 40) state.recentIds = state.recentIds.slice(state.recentIds.length - 40);
-    saveState();
+    quiz.earnedWater = 0;
+    quiz.streak = 0;
+    quiz.answered = false;
+    quiz.oldLevel = MeowArt.getStageByExp(state.exp).level;
 
     activePlaySub = "quiz";
     goTab("play");
@@ -976,28 +1162,26 @@ window.MeowApp = (function () {
     renderCurrentQuestion();
   }
 
-  function replayQuiz() {
-    if (quiz.mode === "review" && (!state.wrongIds || state.wrongIds.length === 0)) { exitPlaySub(); return; }
-    startQuiz(quiz.mode);
-  }
+  function replayQuiz() { startQuiz(quiz.mode); }
 
   function renderCurrentQuestion() {
     var q = quiz.questions[quiz.index];
-    if (!q) { finishQuiz(); return; }
     quiz.answered = false;
 
-    var dots = [];
-    for (var i = 0; i < quiz.questions.length; i++) {
-      if (i < quiz.index) dots.push("★");
-      else if (i === quiz.index) dots.push("●");
-      else dots.push("○");
+    if (quiz.questions.length <= 5) {
+      var paws = "";
+      for (var p = 0; p < quiz.questions.length; p++) {
+        if (p < quiz.index) paws += "★ ";
+        else if (p === quiz.index) paws += "● ";
+        else paws += "○ ";
+      }
+      setText("ui-quiz-paws", paws + "(" + (quiz.index + 1) + "/" + quiz.questions.length + ")");
+    } else {
+      setText("ui-quiz-paws", T("progressLong", { cur: quiz.index + 1, total: quiz.questions.length, ok: quiz.correctCount }));
     }
-    var progressStr = quiz.questions.length <= 5
-      ? (dots.join(" ") + " (" + (quiz.index + 1) + "/" + quiz.questions.length + ")")
-      : T("progressLong", { cur: quiz.index + 1, total: quiz.questions.length, ok: quiz.correctCount });
-    setText("ui-quiz-paws", progressStr);
-    setText("ui-quiz-streak", quiz.streak >= 2 ? T("streakText", { n: quiz.streak }) : "");
 
+    setText("ui-quiz-fish", String(state.fish));
+    setText("ui-quiz-streak", quiz.streak >= 2 ? T("streakText", { n: quiz.streak }) : "");
     setText("ui-quiz-tag", q.tag);
     setText("ui-quiz-guide", q.guide);
 
@@ -1032,16 +1216,18 @@ window.MeowApp = (function () {
     if (q.hintSub) {
       setText("ui-quiz-hint-sub", q.hintSub);
       setHidden("ui-quiz-hint-sub", false);
-    } else setHidden("ui-quiz-hint-sub", true);
+    } else {
+      setHidden("ui-quiz-hint-sub", true);
+    }
 
-    var styleCls = "opt-btn";
-    if (q.optStyle === "cn") styleCls += " opt-btn-cn";
-    else if (q.optStyle === "word") styleCls += " opt-btn-word";
+    var optClass = "opt-btn";
+    if (q.optStyle === "cn") optClass += " opt-btn-cn";
+    else if (q.optStyle === "word") optClass += " opt-btn-word";
 
-    for (var j = 0; j < 4; j++) {
-      var btn = $("opt-" + j);
-      btn.innerHTML = q.options[j] || "";
-      btn.className = styleCls;
+    for (var i = 0; i < 4; i++) {
+      var btn = $("opt-" + i);
+      btn.innerHTML = q.options[i];
+      btn.className = optClass;
       btn.disabled = false;
     }
 
@@ -1052,29 +1238,12 @@ window.MeowApp = (function () {
     window.scrollTo(0, 0);
   }
 
-  function removeWrongId(baseId) {
-    var next = [];
-    for (var i = 0; i < state.wrongIds.length; i++) {
-      if (state.wrongIds[i] !== baseId) next.push(state.wrongIds[i]);
-    }
-    state.wrongIds = next;
-  }
-
-  function addWrongId(baseId) {
-    for (var i = 0; i < state.wrongIds.length; i++) {
-      if (state.wrongIds[i] === baseId) return;
-    }
-    state.wrongIds.push(baseId);
-    if (state.wrongIds.length > 40) state.wrongIds.shift();
-  }
-
-  function answerOption(optIdx) {
-    if (quiz.answered) return;
-    var q = quiz.questions[quiz.index];
-    if (!q) return;
+  function answerOption(idx) {
+    if (!quiz.active || quiz.answered) return;
     quiz.answered = true;
 
-    var chosen = q.options[optIdx];
+    var q = quiz.questions[quiz.index];
+    var chosen = q.options[idx];
     var isRight = (chosen === q.answer);
     var stage = MeowArt.getStageByExp(state.exp);
 
@@ -1082,55 +1251,58 @@ window.MeowApp = (function () {
       var btn = $("opt-" + i);
       btn.disabled = true;
       if (q.options[i] === q.answer) btn.className += " opt-correct";
-      else if (i === optIdx && !isRight) btn.className += " opt-wrong";
+      else if (i === idx && !isRight) btn.className += " opt-wrong";
     }
 
+    var baseFish = (state.difficulty === 1) ? 2 : (state.difficulty === 2 ? 3 : 4);
     if (isRight) {
       quiz.correctCount++;
       quiz.streak++;
       if (quiz.streak > (state.maxStreak || 0)) state.maxStreak = quiz.streak;
 
-      var fishGain = 2 + (quiz.streak >= 3 ? 1 : 0);
-      var expGain = 3 + state.difficulty;
-      quiz.earnedFish += fishGain;
-      quiz.earnedExp += expGain;
+      var streakBonus = (quiz.streak >= 3) ? 1 : 0;
+      var gainFish = baseFish + streakBonus;
+      var gainExp = 4 + state.difficulty;
 
-      state.fish += fishGain;
-      state.exp += expGain;
-      state.mood = clamp(state.mood + 3, 0, 100);
+      state.fish += gainFish;
+      state.exp += gainExp;
       state.totalCorrect++;
       state.todayCorrect++;
+      state.lastStudyDate = getDateStr(0);
+      state.mood = clamp(state.mood + 3, 0, 100);
+      quiz.earnedFish += gainFish;
+      quiz.earnedExp += gainExp;
 
-      if (q.domain === "pinyin") {
-        state.masteredPy[q.baseId] = true;
-        state.masteryMap[q.baseId] = (state.masteryMap[q.baseId] || 0) + 1;
-        removeWrongId(q.baseId);
-      } else if (q.domain === "word" || q.domain === "trivia") {
-        state.masteredWd[q.baseId] = true;
-        state.masteryMap[q.baseId] = (state.masteryMap[q.baseId] || 0) + 1;
-        removeWrongId(q.baseId);
-      } else if (q.domain === "math") {
-        state.mathCorrect = (state.mathCorrect || 0) + 1;
-      }
+      if (q.domain === "pinyin" || q.domain === "mandarin") state.masteredPy[q.itemId] = true;
+      else if (q.domain === "word") state.masteredWd[q.itemId] = true;
+      else if (q.domain === "math") state.mathCorrect = (state.mathCorrect || 0) + 1;
+
+      var wi = state.wrongIds.indexOf(q.itemId);
+      if (wi >= 0) state.wrongIds.splice(wi, 1);
 
       setText("ui-feedback-cat", MeowArt.renderCatSVG("cheer", stage.level, state.wornGears));
-      setText("ui-feedback-title", T("ansRightTitle", {
-        fish: fishGain,
-        bonus: quiz.streak >= 3 ? T("ansRightBonus") : ""
-      }));
+      setText("ui-feedback-title", T("ansRightTitle", { fish: gainFish, bonus: streakBonus ? T("ansRightBonus") : "" }));
       setText("ui-feedback-detail", q.explain);
     } else {
       quiz.streak = 0;
-      if (q.domain !== "math") addWrongId(q.baseId);
-      quiz.earnedExp += 1;
       state.exp += 1;
+      quiz.earnedExp += 1;
+
+      var savedToReview = false;
+      if (q.domain !== "math" && state.wrongIds.indexOf(q.itemId) < 0) {
+        state.wrongIds.push(q.itemId);
+        if (state.wrongIds.length > 40) state.wrongIds.shift();
+        savedToReview = true;
+      }
 
       setText("ui-feedback-cat", MeowArt.renderCatSVG("encourage", stage.level, state.wornGears));
-      setText("ui-feedback-title", T("ansWrongTitle", { ans: q.answer }));
-      setText("ui-feedback-detail", q.explain + (q.domain !== "math" ? (" " + T("ansWrongReview")) : ""));
+      setText("ui-feedback-title", T("ansWrongTitle", { ans: q.answer }) + (savedToReview ? T("ansWrongReview") : ""));
+      setText("ui-feedback-detail", q.explain);
     }
 
-    setText("ui-next-btn", (quiz.index === quiz.questions.length - 1) ? T("finishBtn") : T("nextBtn"));
+    setText("ui-quiz-fish", String(state.fish));
+    setText("ui-quiz-streak", quiz.streak >= 2 ? T("streakText", { n: quiz.streak }) : "");
+    setText("ui-next-btn", (quiz.index + 1 >= quiz.questions.length) ? T("finishBtn") : T("nextBtn"));
     setHidden("ui-feedback", false);
     setHidden("ui-quiz-wait-tip", true);
     setHidden("ui-next-btn", false);
@@ -1143,20 +1315,22 @@ window.MeowApp = (function () {
     var newStage = MeowArt.getStageByExp(state.exp);
     var leveledUp = newStage.level > quiz.oldLevel;
 
-    // 每完成一轮学习奖 1 滴魔法水滴！
-    state.waterDrops = (state.waterDrops || 0) + 1;
-
+    // 取消阅读后，常规答题每轮稳给 +2 水滴，满分再加 +1 水滴（直接能开 1 朵花！）
+    var gainWater = 2;
     var perfectBonus = 0;
     if (quiz.correctCount === quiz.questions.length) {
       perfectBonus = quiz.questions.length >= 10 ? 5 : 2;
       state.fish += perfectBonus;
       quiz.earnedFish += perfectBonus;
+      gainWater += 1;
     }
+    state.waterDrops = (state.waterDrops || 0) + gainWater;
+    quiz.earnedWater = gainWater;
     saveState();
     refreshTopBar();
 
     showPlaySub("summary");
-    setText("ui-summary-cat", MeowArt.renderCatSVG("cheer", newStage.level, state.wornGears));
+    setText("ui-summary-cat", MeowArt.renderCatSVG("cheer", newStage.level, state.wornGears, null, state.garden.placedFlower));
 
     var starCount = Math.round((quiz.correctCount / quiz.questions.length) * 5);
     var stars = "";
@@ -1164,32 +1338,27 @@ window.MeowApp = (function () {
     setText("ui-summary-stars", stars);
 
     if (quiz.correctCount === quiz.questions.length) setText("ui-summary-title", T("sumPerfect"));
-    else if (quiz.correctCount >= Math.ceil(quiz.questions.length * 0.6)) {
-      setText("ui-summary-title", T("sumGood", { ok: quiz.correctCount, total: quiz.questions.length }));
-    } else {
-      setText("ui-summary-title", T("sumKeep", { ok: quiz.correctCount, total: quiz.questions.length }));
-    }
+    else if (quiz.correctCount >= Math.ceil(quiz.questions.length * 0.6)) setText("ui-summary-title", T("sumGood", { ok: quiz.correctCount, total: quiz.questions.length }));
+    else setText("ui-summary-title", T("sumKeep", { ok: quiz.correctCount, total: quiz.questions.length }));
 
-    setText("ui-summary-reward", T("sumReward", {
-      fish: quiz.earnedFish,
-      bonus: perfectBonus ? T("sumBonus", { b: perfectBonus }) : "",
-      exp: quiz.earnedExp
-    }));
+    var bonusTxt = perfectBonus > 0 ? T("sumBonus", { b: perfectBonus }) : "";
+    setText("ui-summary-reward", T("sumReward", { fish: quiz.earnedFish, bonus: bonusTxt, exp: quiz.earnedExp, w: gainWater }));
 
-    var stageTitle = window.MeowI18n.getStageTitle(newStage.level);
     if (leveledUp) {
-      setText("ui-summary-note", T("sumNoteLevelUp", { name: state.catName, lv: newStage.level, title: stageTitle }));
+      var lvTitle = window.MeowI18n.getStageTitle(newStage.level);
+      setText("ui-summary-note", T("sumNoteLevelUp", { lv: newStage.level, title: lvTitle }));
       currentCatMood = "cheer";
-      setSpeechByKey("speechLevelUpPy", "speechLevelUpCn", { lv: newStage.level, title: stageTitle });
+      setSpeechByKey("speechLevelUpPy", "speechLevelUpCn", { lv: newStage.level, title: lvTitle });
     } else {
-      setText("ui-summary-note", T("sumNoteNormal", { name: state.catName }));
+      setText("ui-summary-note", T("sumNoteNormal"));
       currentCatMood = "happy";
       setSpeechByKey("speechAfterQuizPy", "speechAfterQuizCn");
     }
+    window.scrollTo(0, 0);
     checkEyeRestReminder();
   }
 
-  // ==================== 2. 猫咪甜品屋 ====================
+  // ==================== 2. 猫咪甜品屋（答对 +1 水滴） ====================
   function startCafe() {
     cafe.order = window.MeowMini.generateCafeOrder(state.difficulty);
     cafe.answered = false;
@@ -1200,15 +1369,17 @@ window.MeowApp = (function () {
     setText("ui-cafe-title", T("cafeTitle"));
     setText("ui-cafe-tag", cafe.order.kind === "pay" ? T("cafePayTag") : T("cafeOrderTag"));
     setText("ui-cafe-guest-svg", MeowArt.renderFriendSVG(cafe.order.guestId));
-    setText("ui-cafe-guide", T("cafeCustomerSays", { guest: cafe.order.guestName }) + "<br/>" + cafe.order.guide);
+    setText("ui-cafe-guide", cafe.order.guide);
     setText("ui-cafe-order", cafe.order.orderDisplay);
 
+    var cls = "opt-btn" + (cafe.order.optStyle === "cn" ? " opt-btn-cn" : (cafe.order.optStyle === "word" ? " opt-btn-word" : ""));
     for (var i = 0; i < 4; i++) {
       var btn = $("cafe-opt-" + i);
       btn.innerHTML = cafe.order.options[i];
-      btn.className = "opt-btn " + (cafe.order.optStyle === "cn" ? "opt-btn-cn" : (cafe.order.optStyle === "word" ? "opt-btn-word" : ""));
+      btn.className = cls;
       btn.disabled = false;
     }
+
     setHidden("ui-cafe-feedback", true);
     setText("ui-quiz-wait-tip", T("quizWaitTip"));
     setHidden("ui-quiz-wait-tip", false);
@@ -1256,7 +1427,7 @@ window.MeowApp = (function () {
     setHidden("ui-next-btn", false);
   }
 
-  // ==================== 3. 翻翻乐记忆配对 ====================
+  // ==================== 3. 翻翻乐配对（通关 +1 水滴） ====================
   function startMemory() {
     memory.deck = window.MeowMini.generateMemoryDeck(state.difficulty, state.enabledPacks);
     memory.openIdxs = [];
@@ -1285,13 +1456,8 @@ window.MeowApp = (function () {
       if (i % 2 === 0) html += "<tr>";
       var cls = "mem-card";
       var label = "★";
-      if (c.matched) {
-        cls += " mem-card-open mem-card-matched";
-        label = c.text;
-      } else if (c.flipped) {
-        cls += " mem-card-open";
-        label = c.text;
-      }
+      if (c.matched) { cls += " mem-card-open mem-card-matched"; label = c.text; }
+      else if (c.flipped) { cls += " mem-card-open"; label = c.text; }
       html += '<td><button class="' + cls + '" onclick="MeowApp.flipMemory(' + i + ')">' + label + '</button></td>';
       if (i % 2 === 1) html += "</tr>";
     }
@@ -1305,7 +1471,6 @@ window.MeowApp = (function () {
     var card = cards[idx];
     if (!card || card.matched || card.flipped) return;
 
-    // 若上一次翻了两张不匹配，点击任意新牌时先优雅盖回那两张（零闪烁定时器）
     if (memory.lockedMismatch) {
       cards[memory.openIdxs[0]].flipped = false;
       cards[memory.openIdxs[1]].flipped = false;
@@ -1349,7 +1514,7 @@ window.MeowApp = (function () {
     renderMemoryGrid();
   }
 
-  // ==================== 4. 穿珠子找规律 ====================
+  // ==================== 4. 穿珠子找规律（答对 +1 水滴） ====================
   function startPattern() {
     pattern.q = window.MeowMini.generatePatternQuestion(state.difficulty);
     pattern.answered = false;
@@ -1361,20 +1526,21 @@ window.MeowApp = (function () {
     setText("ui-pat-guide", T("patternGuide"));
 
     var sHtml = "";
-    var seq = pattern.q.seq;
-    for (var i = 0; i < seq.length; i++) {
-      var v = seq[i];
+    for (var i = 0; i < pattern.q.seq.length; i++) {
+      var v = pattern.q.seq[i];
       var isMiss = (v === "?");
       sHtml += '<span class="bead-slot' + (isMiss ? ' bead-slot-miss' : '') + '">';
-      sHtml += (pattern.q.kind === "shape" && !isMiss) ? MeowArt.renderBeadItemSVG(v) : String(v);
+      if (isMiss) sHtml += "?";
+      else if (pattern.q.kind === "shape") sHtml += MeowArt.renderBeadItemSVG(v);
+      else sHtml += String(v);
       sHtml += '</span>';
     }
     setText("ui-pat-strip", sHtml);
 
-    for (var j = 0; j < 4; j++) {
-      var opt = pattern.q.options[j];
-      var btn = $("pat-opt-" + j);
-      btn.innerHTML = pattern.q.kind === "shape" ? MeowArt.renderBeadItemSVG(opt) : String(opt);
+    for (var k = 0; k < 4; k++) {
+      var btn = $("pat-opt-" + k);
+      var ov = pattern.q.options[k];
+      btn.innerHTML = pattern.q.kind === "shape" ? MeowArt.renderBeadItemSVG(ov) : String(ov);
       btn.className = "opt-btn";
       btn.disabled = false;
     }
@@ -1402,6 +1568,7 @@ window.MeowApp = (function () {
     if (isRight) {
       state.fish += 2;
       state.exp += 5;
+      state.waterDrops = (state.waterDrops || 0) + 1;
       state.totalCorrect++;
       state.todayCorrect++;
       state.minigameCorrect = (state.minigameCorrect || 0) + 1;
@@ -1420,7 +1587,7 @@ window.MeowApp = (function () {
     setHidden("ui-next-btn", false);
   }
 
-  // ==================== 5. 滴答小闹钟 ====================
+  // ==================== 5. 滴答小闹钟（答对 +1 水滴） ====================
   function startClock() {
     clock.q = window.MeowMini.generateClockQuestion(state.difficulty);
     clock.answered = false;
@@ -1462,6 +1629,7 @@ window.MeowApp = (function () {
     if (isRight) {
       state.fish += 2;
       state.exp += 5;
+      state.waterDrops = (state.waterDrops || 0) + 1;
       state.totalCorrect++;
       state.todayCorrect++;
       state.minigameCorrect = (state.minigameCorrect || 0) + 1;
@@ -1480,120 +1648,7 @@ window.MeowApp = (function () {
     setHidden("ui-next-btn", false);
   }
 
-  // ==================== 6. 魔法童话屋（互动故事书） ====================
-  function openStoryMenu() {
-    activePlaySub = "story-menu";
-    goTab("play");
-    showPlaySub("story-menu");
-    setText("ui-story-menu-title", T("storyMenuTitle"));
-
-    var stories = window.MeowMini.STORIES;
-    var html = "";
-    for (var i = 0; i < stories.length; i++) {
-      var st = stories[i];
-      var done = !!state.storyProgress[st.id];
-      html += '<button class="story-card-btn" onclick="MeowApp.openStoryBook(\'' + st.id + '\')">';
-      html += '<table class="story-card-table"><tr>';
-      html += '<td class="story-cover-cell">' + MeowArt.renderIllustration(st.coverIllus) + '</td>';
-      html += '<td><div class="pack-title">' + P(st.title) + '</div>';
-      html += '<div class="pack-desc">' + st.pages.length + ' ' + (window.MeowI18n.getLang() === "en" ? "pages" : "页") + ' · ' + (done ? T("storyDoneBadge") : T("storyNewBadge")) + '</div>';
-      html += '</td></tr></table></button>';
-    }
-    setText("ui-story-list", html);
-    window.scrollTo(0, 0);
-  }
-
-  function openStoryBook(storyId) {
-    var stories = window.MeowMini.STORIES;
-    var found = stories[0];
-    for (var i = 0; i < stories.length; i++) {
-      if (stories[i].id === storyId) { found = stories[i]; break; }
-    }
-    story.book = found;
-    story.pageIdx = 0;
-    activePlaySub = "story-read";
-    showPlaySub("story-read");
-    renderStoryPage();
-  }
-
-  function renderStoryPage() {
-    var bk = story.book;
-    var pg = bk.pages[story.pageIdx];
-    story.puzzleAnswered = false;
-    story.puzzleSolved = false;
-
-    setText("ui-story-book-title", P(bk.title));
-    setText("ui-story-page-num", T("storyPageProgress", { cur: story.pageIdx + 1, total: bk.pages.length }));
-    setText("ui-story-illus", MeowArt.renderIllustration(pg.illus));
-    setText("ui-story-py", pg.py);
-    setText("ui-story-body", window.MeowI18n.getLang() === "en" ? pg.en : pg.zh);
-    setHidden("ui-story-feedback", true);
-
-    if (pg.puzzle) {
-      var pz = pg.puzzle;
-      var ans = P(pz.answer);
-      var wrs = window.MeowI18n.getLang() === "en" ? pz.wrongs.en : pz.wrongs.zh;
-      var opts = [ans].concat(wrs).slice(0, 4);
-      // 简单打乱
-      for (var i = opts.length - 1; i > 0; i--) {
-        var j = Math.floor(Math.random() * (i + 1));
-        var tmp = opts[i]; opts[i] = opts[j]; opts[j] = tmp;
-      }
-      story.curAnswer = ans;
-      story.curOpts = opts;
-
-      setText("ui-story-pz-guide", P(pz.guide) + " (" + P(pz.main) + ")");
-      for (var k = 0; k < 4; k++) {
-        var b = $("st-opt-" + k);
-        b.innerHTML = opts[k];
-        b.className = "opt-btn opt-btn-word";
-        b.disabled = false;
-      }
-      setHidden("ui-story-puzzle", false);
-      setText("ui-quiz-wait-tip", T("quizWaitTip"));
-      setHidden("ui-quiz-wait-tip", false);
-      setHidden("ui-next-btn", true);
-    } else {
-      setHidden("ui-story-puzzle", true);
-      setHidden("ui-quiz-wait-tip", true);
-      setText("ui-next-btn", (story.pageIdx >= bk.pages.length - 1) ? T("storyFinishBtn") : T("storyNextPage"));
-      setHidden("ui-next-btn", false);
-    }
-    window.scrollTo(0, 0);
-  }
-
-  function answerStoryPuzzle(idx) {
-    if (story.puzzleAnswered) return;
-    story.puzzleAnswered = true;
-    var chosen = story.curOpts[idx];
-    var isRight = (chosen === story.curAnswer);
-
-    for (var i = 0; i < 4; i++) {
-      var b = $("st-opt-" + i);
-      b.disabled = true;
-      if (story.curOpts[i] === story.curAnswer) b.className += " opt-correct";
-      else if (i === idx && !isRight) b.className += " opt-wrong";
-    }
-
-    if (isRight) {
-      state.fish += 2;
-      state.exp += 4;
-      state.totalCorrect++;
-      state.todayCorrect++;
-      setText("ui-story-fb-title", T("ansRightTitle", { fish: 2, bonus: "" }));
-    } else {
-      state.exp += 1;
-      setText("ui-story-fb-title", T("ansWrongTitle", { ans: story.curAnswer }));
-    }
-    saveState();
-    refreshTopBar();
-    setHidden("ui-story-feedback", false);
-    setHidden("ui-quiz-wait-tip", true);
-    setText("ui-next-btn", T("storyNextPage"));
-    setHidden("ui-next-btn", false);
-  }
-
-  // 统一底部固定大按钮处理器（零下滑！）
+  // ==================== 统一底部固定大按钮（零下滑！） ====================
   function handleBottomNext() {
     if (activePlaySub === "quiz") {
       if (!quiz.active || !quiz.answered) return;
@@ -1612,29 +1667,30 @@ window.MeowApp = (function () {
     } else if (activePlaySub === "clock") {
       if (!clock.answered) return;
       if (!checkEyeRestReminder()) startClock();
-    } else if (activePlaySub === "story-read") {
-      var bk = story.book;
-      if (!bk) return;
-      if (story.pageIdx < bk.pages.length - 1) {
-        story.pageIdx++;
-        renderStoryPage();
-      } else {
-        // 读完发宝箱奖励
-        state.fish += 5;
-        state.waterDrops = (state.waterDrops || 0) + 2;
-        state.exp += 12;
-        state.storyProgress[bk.id] = true;
-        saveState();
-        refreshTopBar();
-        currentCatMood = "cheer";
-        currentSpeech = { py: T("speechAfterQuizPy"), cn: T("storyTreasureTitle", { title: P(bk.title) }) };
-        openStoryMenu();
-        checkEyeRestReminder();
-      }
     }
   }
 
-  // ==================== 家长防误触乘法锁 ====================
+  // ==================== 家长防误触乘法锁 & 数据彻底重置 ====================
+  function resetAllData() {
+    var keepLang = state ? state.lang : "zh";
+    try { window.localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+    state = createDefaultState();
+    state.lang = keepLang;
+    state.catName = keepLang === "en" ? "Mochi" : "汤圆";
+    pages.gardenAlbum = 0;
+    pages.wardrobe = 0;
+    pages.badges = 0;
+    pages.desserts = 0;
+    pages.packs = 0;
+    sessionStartMs = new Date().getTime();
+    saveState();
+
+    currentCatMood = "happy";
+    setSpeechByKey("speechResetPy", "speechResetCn");
+    refreshTopBar();
+    goTab("home");
+  }
+
   function openParentLock(action) {
     parentLock.action = action;
     var a = 6 + Math.floor(Math.random() * 4);
@@ -1643,10 +1699,9 @@ window.MeowApp = (function () {
     parentLock.answer = ans;
 
     var opts = [ans];
-    var deltas = [-6, -2, 2, 4, 6, -4, 8];
-    var idx = 0;
-    while (opts.length < 4 && idx < deltas.length) {
-      var cand = ans + deltas[idx++];
+    var deltas = [-6, -4, -2, 2, 4, 6, 8];
+    while (opts.length < 4) {
+      var cand = ans + deltas[Math.floor(Math.random() * deltas.length)];
       if (cand > 10 && opts.indexOf(cand) < 0) opts.push(cand);
     }
     opts.sort(function () { return Math.random() - 0.5; });
@@ -1655,7 +1710,11 @@ window.MeowApp = (function () {
     var descKey = action === "reset" ? "pmDescReset" : (action === "snooze_eye" ? "pmDescEye" : "pmDescGift");
     setText("pm-desc", T(descKey));
     setText("pm-question", a + " × " + b + " = ?");
-    for (var i = 0; i < 4; i++) setText("pm-opt-" + i, String(opts[i]));
+    for (var i = 0; i < 4; i++) {
+      var btn = $("pm-opt-" + i);
+      btn.innerHTML = String(opts[i]);
+      btn.className = "opt-btn";
+    }
     setHidden("parent-modal", false);
   }
 
@@ -1666,6 +1725,7 @@ window.MeowApp = (function () {
     if (parentLock.action === "gift") {
       state.fish += 10;
       saveState();
+      refreshTopBar();
       currentCatMood = "cheer";
       setSpeechByKey("speechGiftPy", "speechGiftCn");
       closeParentLock();
@@ -1676,15 +1736,8 @@ window.MeowApp = (function () {
       setHidden("eye-rest-modal", true);
       closeParentLock();
     } else if (parentLock.action === "reset") {
-      var keepLang = state.lang;
-      state = createDefaultState();
-      state.lang = keepLang;
-      state.catName = keepLang === "en" ? "Mochi" : "汤圆";
-      saveState();
-      currentCatMood = "happy";
-      setSpeechByKey("speechResetPy", "speechResetCn");
       closeParentLock();
-      goTab("home");
+      resetAllData();
     }
   }
 
@@ -1723,13 +1776,21 @@ window.MeowApp = (function () {
     petCat: petCat,
     careCat: careCat,
     quickFeed: quickFeed,
-    openGardenQuick: openGardenQuick,
-    setShopSub: setShopSub,
+    setPlayTab: setPlayTab,
+    setGardenSub: setGardenSub,
+    setMoreSub: setMoreSub,
+    setStatsSub: setStatsSub,
+    setSettingsSub: setSettingsSub,
+    turnPage: turnPage,
+    stepSeed: stepSeed,
+    pickSeed: pickSeed,
+    selectFlowerFromAlbum: selectFlowerFromAlbum,
+    waterGarden: waterGarden,
+    placeCurrentFlower: placeCurrentFlower,
     buyFood: buyFood,
     buyOrToggleGear: buyOrToggleGear,
-    waterGarden: waterGarden,
-    pickSeed: pickSeed,
     setDifficulty: setDifficulty,
+    toggleRoundSize: toggleRoundSize,
     setRoundSize: setRoundSize,
     setCatName: setCatName,
     setEyeRest: setEyeRest,
@@ -1746,13 +1807,11 @@ window.MeowApp = (function () {
     answerPattern: answerPattern,
     startClock: startClock,
     answerClock: answerClock,
-    openStoryMenu: openStoryMenu,
-    openStoryBook: openStoryBook,
-    answerStoryPuzzle: answerStoryPuzzle,
     confirmEyeRest: confirmEyeRest,
     openParentLock: openParentLock,
     closeParentLock: closeParentLock,
     checkParentAnswer: checkParentAnswer,
-    _debugForceEyeTimerExpired: function () { sessionStartMs = 0; return checkEyeRestReminder(); }
+    _debugForceEyeTimerExpired: function () { sessionStartMs = 0; return checkEyeRestReminder(); },
+    _debugResetDirect: resetAllData
   };
 })();
