@@ -16,15 +16,16 @@ Millions of older Kindle e-readers sit unused in drawers, while young children (
 - **Extra-Large Eye-Friendly E-Ink Design (Zero Scrolling)**: Forced large-print typography (`≥30px` labels, `38–60px` buttons/options) tailored for 300 PPI Kindle screens—every screen fits in a single page with E-Ink-friendly tap pagination (`◀ Prev / Next ▶`) instead of laggy scrolling!
 - **Play-to-Feed & Pretend Care**: Answer quizzes to earn dried fish & magic water drops, feed/bathe/brush/tuck in your kitten, evolve through **12 long-term levels** (`Baby Kitten → Legend Cat King`), unlock **22 outfits & room decorations** (with Head/Neck/Hand slots + princess dresses/wings/wand), invite **4 animal besties**, display bloomed flowers in your kitty's room, and collect **12 Honor Badges**.
 - **Bilingual UI (`中文 / English`)**: One-tap language switch in the top bar—designed for both Chinese families and global kids learning **Mandarin Chinese**, **English Vocabulary & Phonics**, **Poetry & Science**, and **Mental Math**.
-- **Pure Quiz Fun & 15-Flower Magic Garden (No Long Reading)**:
-  - **15-Flower Magic Garden**: Earn Magic Water Drops across ALL quiz modes and grow **15 distinct flowers** (Rose, Sunflower, Tulip, Bell Lily, Strawberry, Sakura, Lotus, Carnation, Morning Glory, Lavender, Daisy, Hyacinth, Hydrangea, Osmanthus, Orchid)—each with 4 growth stages and room display!
-  - **Kitty Dessert Cafe & Brain Quizzes**: **Kitty Dessert Cafe** (Pinyin/English orders & cashier math for 12 desserts), **Kitty Clock** (analog time), **Pearl Pattern** (shapes & sequences), and **Paw Memory Match** (zero-timer flip-back).
-- **688 Built-in Items + Endless Mental Math**:
-  - **Learn Chinese (Mandarin & Pinyin, 120 HSK1 items)**: Pictures + English → Chinese characters (`猫 māo`, `熊猫 xióng māo`), tones, and greetings for global kids.
-  - **Chinese Pinyin & Hanzi (260 items)**: Tones, confusing initials (`b/d/p/q`, `z/zh`), Pinyin blending train, and 2-character words.
-  - **Kids English Vocabulary (240 items)**: 12 daily themes with vector illustrations, spelling fill-in-the-blank (`C _ T`), and starting-letter Phonics.
-  - **Kids Poetry & Life Science (62 items)**: Classic children's poems (`zh_poetry_kids.js`) and nature/safety trivia (`kids_life_science.js`).
-  - **Math Fish Pond (Endless)**: 1–10 visual fish counting, 1–20 Make-10 / Break-10 strategies, chain operations, and 2-digit math.
+- **Pure Quiz Challenge & 36-Flower Magic Garden (Balanced Long-Term Economy)**:
+  - **36-Flower Magic Garden (3 Rarity Tiers)**: Collect **36 distinct vector flowers** across ★ Common (4 drops), ★★ Rare (6 drops), and ★★★ Legend (8 drops)—requiring **192 earned water drops** in total, with room display for bloomed favorites!
+  - **Challenging Brain Quizzes (5-Question Rounds)**: **Precision Kitty Clock** (60-tick dial with quarter-hours, 5-min trap choices, 1-min exact reading, and elapsed time math), **Advanced Pearl Patterns** (Fibonacci, interleaved sequences, squares & growing diffs), **Kitty Dessert Cafe** (multi-item & multiplication cashier math), and **Paw Memory Match** (8/10/12 cards with multiplication & antonyms).
+  - **Rewarding Economy**: Tight fish & water-drop pacing requiring high round accuracy (`≥ 4/5` or `≥ 8/10`) to earn water drops.
+- **1,008 Built-in Items + Advanced Mental Math**:
+  - **Chinese Pinyin & Hanzi (260)**, **Kids English Vocabulary (240)**, **Learn Chinese HSK1 (120)**
+  - **Chinese Idioms, Antonyms, Measure Words & Riddles (120)** (`zh_idioms_riddles.js`)
+  - **Kids Logic, Math Word Problems & Brain Teasers (120)** (`kids_logic_brain.js`)
+  - **Kids Poetry (70)** (`zh_poetry_kids.js`) & **Nature/Space Science & Safety (72)** (`kids_life_science.js`)
+  - **Advanced Math Fish Pond (Endless)**: 20-range carry/borrow & expression comparison → 100-range carry/borrow & multiplication → 9×9 multiplication/division blanks & order-of-operations!
 - **Open, Swappable Question Packs**: Toggle packs on/off right on your Kindle, or build your own packs (Spanish, Japanese, Poetry, Grade 1 vocab, etc.) with our zero-code **Pack Studio** (`tools/pack_studio.html`) or CSV converter!
 - **Gentle Eye-Rest, One-Tap Data Reset & 100% Offline Safety**: Runs completely offline in Airplane Mode with local save persistence, a configurable **15m / 20m / Off** gentle eye-rest prompt between rounds, and a dedicated **Parent-Locked Full Data Reset** in Settings.
 
@@ -48,7 +49,7 @@ MeowStudy runs natively via **[KindleModding/Mesquito](https://github.com/Kindle
 
 1. **Install Mesquito**: Follow the official [Mesquito](https://github.com/KindleModding/Mesquito) instructions to extract Mesquito to your Kindle root directory via USB.
 2. **Deploy MeowStudy**:
-   - Either download `MeowStudy-Kindle-v5.0.0.zip` from Releases and copy `apps/com.kids.meowstudy/` to your Kindle's `apps/` folder;
+   - Either download `MeowStudy-Kindle-v6.0.0.zip` from Releases and copy `apps/com.kids.meowstudy/` to your Kindle's `apps/` folder;
    - Or run our one-click cross-platform deployer:
      ```bash
      python tools/deploy_to_kindle.py
@@ -105,17 +106,19 @@ MeowStudy-Kindle/
 │   ├── index.html                # Main UI & focus-mode quiz layout
 │   ├── style.css                 # Multi-resolution monochrome E-Ink CSS
 │   ├── i18n.js                   # Full zh-CN / en-US bilingual dictionary
-│   ├── cats.js                   # 12-level cat SVG art, 22 outfits, 15 flowers & 41+ illustrations
-│   ├── minigames.js              # Dessert Cafe, Memory, Pattern, Clock & 15-Flower Garden
-│   ├── questions.js              # Adaptive anti-repeat engine + endless math
-│   ├── app.js                    # Zero-scroll pagination UI, pet care, garden, eye-rest & reset
-│   └── packs/                    # Pluggable question packs
+│   ├── cats.js                   # 12-level cat SVG art, 22 outfits, 36 flowers & 60-tick clock
+│   ├── minigames.js              # Hard Clock, Patterns, Cafe, 8-12 Card Memory & 36-Flower Garden
+│   ├── questions.js              # Strict star-level engine + advanced multiplication/division math
+│   ├── app.js                    # Zero-scroll pagination UI, balanced economy, eye-rest & reset
+│   └── packs/                    # Pluggable question packs (1,008 built-in items)
 │       ├── registry.js           # Pack registry
 │       ├── zh_pinyin_starter.js  # 260 Chinese Pinyin & Hanzi items
 │       ├── en_vocab_starter.js   # 240 Kids English & Phonics items
 │       ├── mandarin_for_en.js    # 120 Learn Chinese (HSK1) items
-│       ├── zh_poetry_kids.js     # 30 Kids Classic Poems & Nursery Rhymes
-│       ├── kids_life_science.js  # 32 Nature, Animals & Safety Trivia items
+│       ├── zh_poetry_kids.js     # 70 Kids Classic Poems & Meanings
+│       ├── kids_life_science.js  # 72 Nature, Space & Safety Trivia items
+│       ├── zh_idioms_riddles.js  # 120 Idioms, Antonyms, Measure Words & Riddles
+│       ├── kids_logic_brain.js   # 120 Logic, Math Word Problems & Brain Teasers
 │       ├── custom_pack_sample.js # Sample custom trivia pack
 │       └── user_custom.js        # Drop-in custom pack slot
 ├── tools/
@@ -132,7 +135,7 @@ MeowStudy-Kindle/
 ## Development & Verification
 
 ```bash
-# Run full automated audit (Strict ES5, Zero Emoji, i18n parity, 688 items, 15 flowers, pagination & data reset)
+# Run full automated audit (Strict ES5, Zero Emoji, i18n parity, 1,008 items, 36 flowers, hard clock/math & reset)
 node tests/verify_all.js
 
 # Build GitHub Release ZIP

@@ -3,7 +3,7 @@
   "id": "com.kids.meowstudy",
   "name": "MeowStudy 小猫学堂",
   "author": "caifengtech",
-  "appVersion": "v5.0.0",
+  "appVersion": "v6.0.0",
   "icon": "icon.png",
   "entrypoint": "index.html",
   "waf": true

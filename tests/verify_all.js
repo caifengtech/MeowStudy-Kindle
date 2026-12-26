@@ -20,6 +20,8 @@ var JS_LOAD_ORDER = [
   "packs/mandarin_for_en.js",
   "packs/zh_poetry_kids.js",
   "packs/kids_life_science.js",
+  "packs/zh_idioms_riddles.js",
+  "packs/kids_logic_brain.js",
   "packs/custom_pack_sample.js",
   "packs/user_custom.js",
   "questions.js",
@@ -205,8 +207,22 @@ console.log("[OK] Audited", packs.length, "packs with", totalItems, "total uniqu
   for (var d = 1; d <= 3; d++) {
     var mRound = sandbox.MeowQuestions.generateRound("math", d, [], 35, {}, [], enabledAll);
     mRound.forEach(function (q) {
-      var val = Number(q.answer);
-      if (isNaN(val) || val < 0) throw new Error("Bad math answer: " + q.mathText);
+      if (q.options.length !== 4 || q.options.indexOf(q.answer) < 0) {
+        throw new Error("Invalid math options: " + q.mathText);
+      }
+      if (/^[0-9]+$/.test(q.answer)) {
+        var val = Number(q.answer);
+        if (isNaN(val) || val < 0) throw new Error("Bad math answer: " + q.mathText);
+      } else {
+        // 表达式比大小题：验证答案算式的计算值严格大于其他 3 个选项！
+        var evalExpr = function (s) { return Function("return (" + s + ");")(); };
+        var ansVal = evalExpr(q.answer);
+        q.options.forEach(function (o) {
+          if (o !== q.answer && evalExpr(o) >= ansVal) {
+            throw new Error("Compare math answer not strictly largest: " + q.answer + " vs " + o);
+          }
+        });
+      }
       if (q.mathDots && !sandbox.MeowArt.renderMathDotsSVG(q.mathDots)) throw new Error("Bad mathDots SVG");
     });
   }
@@ -267,37 +283,44 @@ testGears.forEach(function (gId) {
 sandbox.MeowMini.FRIENDS.forEach(function (f) {
   if (sandbox.MeowArt.renderFriendSVG(f.id).indexOf("<svg") < 0) throw new Error("Friend SVG failed: " + f.id);
 });
-if (!sandbox.MeowMini.FLOWERS || sandbox.MeowMini.FLOWERS.length !== 15) {
-  throw new Error("Expected 15 flowers in MeowMini.FLOWERS, got " + (sandbox.MeowMini.FLOWERS ? sandbox.MeowMini.FLOWERS.length : 0));
+if (!sandbox.MeowMini.FLOWERS || sandbox.MeowMini.FLOWERS.length !== 36) {
+  throw new Error("Expected 36 flowers in MeowMini.FLOWERS, got " + (sandbox.MeowMini.FLOWERS ? sandbox.MeowMini.FLOWERS.length : 0));
 }
+var totalNeedWater = 0;
 sandbox.MeowMini.FLOWERS.forEach(function (fl) {
-  for (var st = 0; st < 4; st++) {
-    if (sandbox.MeowArt.renderFlowerSVG(fl.id, st).indexOf("<svg") < 0) throw new Error("Flower SVG failed: " + fl.id + " stage " + st);
+  totalNeedWater += fl.needWater;
+  for (var st = 0; st <= fl.needWater; st++) {
+    if (sandbox.MeowArt.renderFlowerSVG(fl.id, st, fl.needWater).indexOf("<svg") < 0) throw new Error("Flower SVG failed: " + fl.id + " stage " + st);
   }
 });
-if (sandbox.MeowArt.renderClockSVG(3, 15).indexOf("<svg") < 0) throw new Error("Clock SVG failed");
+if (totalNeedWater !== 192) throw new Error("Expected 192 total water drops for 36 flowers, got " + totalNeedWater);
+var clkSvg = sandbox.MeowArt.renderClockSVG(6, 55);
+if (clkSvg.indexOf("<svg") < 0 || (clkSvg.match(/<line /g) || []).length < 62) {
+  throw new Error("Precision 60-tick Clock SVG check failed");
+}
 if (sandbox.MeowArt.renderBeadItemSVG("star").indexOf("<svg") < 0) throw new Error("Bead SVG failed");
 sandbox.MeowMini.DESSERTS.forEach(function (ds) {
   if (sandbox.MeowArt.renderDessertSVG(ds.id).indexOf("<svg") < 0) throw new Error("Dessert SVG failed: " + ds.id);
 });
 
-// 7d. v5.0 纯答题小游戏生成器检查 + 确认已彻底移除阅读故事模块
+// 7d. v6.0 硬核小游戏生成器压测（含 1/2/3 星钟表、高阶规律、乘法甜品与 8/10/12 张翻翻乐）
 if (typeof sandbox.MeowMini.STORIES !== "undefined") {
-  throw new Error("STORIES reading module should be removed in v5.0");
+  throw new Error("STORIES reading module should be removed");
 }
-for (var mIdx = 0; mIdx < 10; mIdx++) {
+for (var mIdx = 0; mIdx < 30; mIdx++) {
   var diff = (mIdx % 3) + 1;
   var ord = sandbox.MeowMini.generateCafeOrder(diff);
   if (!ord || !ord.options || ord.options.length !== 4) throw new Error("Invalid Cafe order");
   var deck = sandbox.MeowMini.generateMemoryDeck(diff, {});
-  if (!deck || !deck.cards || deck.cards.length < 6) throw new Error("Invalid Memory deck");
+  var expectCards = diff === 1 ? 8 : (diff === 2 ? 10 : 12);
+  if (!deck || !deck.cards || deck.cards.length !== expectCards) throw new Error("Invalid Memory deck size for diff " + diff);
   var pat = sandbox.MeowMini.generatePatternQuestion(diff);
   if (!pat || !pat.options || pat.options.length !== 4) throw new Error("Invalid Pattern question");
   var clk = sandbox.MeowMini.generateClockQuestion(diff);
-  if (!clk || !clk.options || clk.options.length !== 4) throw new Error("Invalid Clock question");
+  if (!clk || !clk.options || clk.options.length !== 4 || !clk.guide) throw new Error("Invalid Clock question");
 }
 
-// 7e. 照料、15种花浇水开花摆件、全分页器、趣味答题、护眼弹窗与数据彻底重置检查
+// 7e. 照料、36种花浇水开花摆件、全分页器、5题一轮趣味答题、护眼弹窗与数据彻底重置检查
 sandbox.MeowApp.goTab("home");
 sandbox.MeowApp.careCat("bath");
 sandbox.MeowApp.careCat("brush");
@@ -306,18 +329,15 @@ sandbox.MeowApp.careCat("tuck");
 sandbox.MeowApp.goTab("garden");
 sandbox.MeowApp.pickSeed("sakura");
 sandbox.MeowApp.waterGarden();
-sandbox.MeowApp.waterGarden();
-sandbox.MeowApp.waterGarden(); // 3滴水盛开樱花并自动摆进猫窝
 sandbox.MeowApp.stepSeed(1);
 sandbox.MeowApp.setGardenSub("album");
 sandbox.MeowApp.turnPage("gardenAlbum", 1);
-sandbox.MeowApp.selectFlowerFromAlbum("lotus");
+sandbox.MeowApp.selectFlowerFromAlbum("starflower");
 
 sandbox.MeowApp.goTab("more");
 sandbox.MeowApp.setMoreSub("wardrobe");
 sandbox.MeowApp.turnPage("wardrobe", 1);
 sandbox.MeowApp.buyOrToggleGear("bow");
-sandbox.MeowApp.buyOrToggleGear("unicorn");
 sandbox.MeowApp.setMoreSub("stats");
 sandbox.MeowApp.turnPage("badges", 1);
 sandbox.MeowApp.setStatsSub("albums");
@@ -329,9 +349,18 @@ sandbox.MeowApp.setSettingsSub("names");
 sandbox.MeowApp.setSettingsSub("general");
 
 sandbox.MeowApp.goTab("play");
+sandbox.MeowApp.setDifficulty(3);
 sandbox.MeowApp.setPlayTab("fun");
-sandbox.MeowApp.toggleRoundSize();
-sandbox.MeowApp.toggleRoundSize();
+
+// 完整跑一轮 5 题 3 星滴答小闹钟直到结算页
+sandbox.MeowApp.startClock();
+for (var cStep = 0; cStep < 5; cStep++) {
+  sandbox.MeowApp.answerClock(0);
+  sandbox.MeowApp.handleBottomNext();
+}
+if (elements["sub-play-summary"].className.indexOf("hidden") >= 0) {
+  throw new Error("5-question Clock round should land on summary screen");
+}
 
 sandbox.MeowApp.startCafe();
 sandbox.MeowApp.answerCafe(0);
@@ -344,10 +373,6 @@ sandbox.MeowApp.exitPlaySub();
 
 sandbox.MeowApp.startPattern();
 sandbox.MeowApp.answerPattern(0);
-sandbox.MeowApp.exitPlaySub();
-
-sandbox.MeowApp.startClock();
-sandbox.MeowApp.answerClock(0);
 sandbox.MeowApp.exitPlaySub();
 
 sandbox.MeowApp.setEyeRest(15);
@@ -365,16 +390,16 @@ if (elements["eye-rest-modal"].className.indexOf("hidden") < 0) {
   throw new Error("Eye-rest overlay should close after confirmEyeRest()");
 }
 
-// 7f. 数据重置功能实测（彻底清空小鱼干、等级、装扮、花朵与答题记录）
+// 7f. 数据重置功能实测（v6.0 收紧初始值：3 鱼干、1 水滴）
 sandbox.MeowApp._debugResetDirect();
 var resetRaw = sandbox.window.localStorage.getItem("meow_study_save_v1");
 var resetObj = JSON.parse(resetRaw);
-if (resetObj.fish !== 5 || resetObj.exp !== 0 || resetObj.waterDrops !== 3 || resetObj.totalCorrect !== 0 ||
+if (resetObj.fish !== 3 || resetObj.exp !== 0 || resetObj.waterDrops !== 1 || resetObj.totalCorrect !== 0 ||
     Object.keys(resetObj.ownedGears).length !== 0 || Object.keys(resetObj.garden.bloomed).length !== 0 ||
     resetObj.garden.placedFlower !== null) {
-  throw new Error("Data reset did not cleanly restore initial state!");
+  throw new Error("Data reset did not cleanly restore v6.0 initial state!");
 }
-if (elements["ui-fish-count"].innerHTML !== "5" || elements["ui-water-count"].innerHTML !== "3") {
+if (elements["ui-fish-count"].innerHTML !== "3" || elements["ui-water-count"].innerHTML !== "1") {
   throw new Error("Top bar did not refresh after data reset!");
 }
-console.log("[OK] End-to-end v5.0 large-font zero-scroll, 15 flowers, pagination, eye-rest & data reset verified!");
+console.log("[OK] End-to-end v6.0 1000+ items, hard clock/math/patterns, 36 flowers, tight economy & reset verified!");

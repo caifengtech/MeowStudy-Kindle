@@ -412,124 +412,188 @@ window.MeowQuestions = (function () {
 
   function buildMathQuestion(difficulty, usedExprSet) {
     usedExprSet = usedExprSet || {};
-    var a, b, c, ans, expr, guide, explain, tag, dots;
+    var a, b, c, ans, expr, guide, explain, tag, dots, customOpts, optStyle;
     var tries = 0;
 
     do {
       tries++;
       dots = null;
+      customOpts = null;
+      optStyle = "pinyin";
       var roll = Math.random();
 
       if (difficulty === 1) {
-        if (roll < 0.55) {
-          a = randInt(1, 8);
-          b = randInt(1, 10 - a);
-          ans = a + b;
-          expr = a + " + " + b + " = ?";
-          tag = T("tagMathAdd10");
-          guide = T("guideMathAdd10");
-          dots = { op: "+", a: a, b: b };
-          explain = T("expMathAdd10", { a: a, b: b, ans: ans });
-        } else if (roll < 0.9) {
-          a = randInt(3, 10);
-          b = randInt(1, a - 1);
-          ans = a - b;
-          expr = a + " - " + b + " = ?";
-          tag = T("tagMathSub10");
-          guide = T("guideMathSub10");
-          dots = { op: "-", a: a, b: b };
-          explain = T("expMathSub10", { a: a, b: b, ans: ans });
+        if (roll < 0.36) {
+          // 20以内进位加 / 退位减
+          if (Math.random() < 0.5) {
+            a = randInt(5, 9);
+            b = randInt(11 - a, 9);
+            ans = a + b;
+            expr = a + " + " + b + " = ?";
+            tag = T("tagMathMake10");
+            guide = T("guideMathMake10");
+            explain = a + " + " + b + " = " + ans;
+          } else {
+            a = randInt(11, 18);
+            b = randInt(a - 9, 9);
+            ans = a - b;
+            expr = a + " - " + b + " = ?";
+            tag = T("tagMathBreak10");
+            guide = T("guideMathBreak10");
+            explain = a + " - " + b + " = " + ans;
+          }
+        } else if (roll < 0.72) {
+          // 20以内括号填空
+          if (Math.random() < 0.5) {
+            a = randInt(4, 12);
+            ans = randInt(3, 20 - a);
+            c = a + ans;
+            expr = a + " + ( ? ) = " + c;
+            tag = T("tagMathFill20");
+            guide = T("guideMathFill20Add");
+            explain = T("expMathFill20Add", { a: a, ans: ans, c: c });
+          } else {
+            a = randInt(11, 20);
+            ans = randInt(3, a - 3);
+            c = a - ans;
+            expr = a + " - ( ? ) = " + c;
+            tag = T("tagMathFill20");
+            guide = T("guideMathFill20Sub", { c: c });
+            explain = T("expMathFill20Sub", { a: a, ans: ans, c: c });
+          }
         } else {
-          a = randInt(2, 7);
-          ans = randInt(1, 10 - a);
-          c = a + ans;
-          expr = a + " + ( ? ) = " + c;
-          tag = T("tagMathFill10");
-          guide = T("guideMathFill10", { c: c });
-          explain = T("expMathFill10", { a: a, ans: ans, c: c });
+          // 选出得数最大的算式（需要心算 4 道！）
+          var vals = shuffle([11, 12, 13, 14, 15, 16, 17, 18, 19]).slice(0, 4);
+          var maxV = Math.max.apply(null, vals);
+          var exprs = [];
+          var ansExpr = "";
+          for (var vi = 0; vi < 4; vi++) {
+            var tv = vals[vi];
+            var ex;
+            if (vi % 2 === 0) {
+              var ea = randInt(5, 9);
+              var eb = tv - ea;
+              if (eb < 2) { ea = 4; eb = tv - 4; }
+              ex = ea + " + " + eb;
+            } else {
+              var sa = randInt(tv + 2, 22);
+              var sb = sa - tv;
+              ex = sa + " - " + sb;
+            }
+            exprs.push(ex);
+            if (tv === maxV) ansExpr = ex;
+          }
+          expr = T("mathCompareMain");
+          ans = ansExpr;
+          customOpts = shuffle(exprs);
+          optStyle = "word";
+          tag = T("tagMathCompare");
+          guide = T("guideMathCompare");
+          explain = ansExpr + " = " + maxV + (isEn() ? " (Largest!)" : "（得数最大！）");
         }
       } else if (difficulty === 2) {
-        if (roll < 0.42) {
-          a = randInt(6, 9);
-          b = randInt(11 - a, 9);
-          ans = a + b;
-          var need = 10 - a;
-          var rem = b - need;
-          expr = a + " + " + b + " = ?";
-          tag = T("tagMathMake10");
-          guide = T("guideMathMake10");
-          explain = T("expMathMake10", { a: a, b: b, need: need, rem: rem, ans: ans });
-        } else if (roll < 0.80) {
-          a = randInt(11, 18);
-          var ones = a - 10;
-          b = randInt(ones + 1, 9);
-          ans = a - b;
-          expr = a + " - " + b + " = ?";
-          tag = T("tagMathBreak10");
-          guide = T("guideMathBreak10");
-          explain = T("expMathBreak10", { a: a, b: b, ones: ones, left: 10 - b, ans: ans });
-        } else if (Math.random() < 0.5) {
-          a = randInt(5, 12);
-          ans = randInt(3, 20 - a);
-          c = a + ans;
-          expr = a + " + ( ? ) = " + c;
-          tag = T("tagMathFill20");
-          guide = T("guideMathFill20Add");
-          explain = T("expMathFill20Add", { a: a, ans: ans, c: c });
-        } else {
-          a = randInt(12, 20);
-          ans = randInt(3, a - 4);
-          c = a - ans;
-          expr = a + " - ( ? ) = " + c;
-          tag = T("tagMathFill20");
-          guide = T("guideMathFill20Sub", { c: c });
-          explain = T("expMathFill20Sub", { a: a, ans: ans, c: c });
-        }
-      } else {
-        if (roll < 0.35) {
-          a = randInt(3, 9);
-          b = randInt(3, 9);
-          c = randInt(2, 9);
-          ans = a + b + c;
-          expr = a + " + " + b + " + " + c + " = ?";
-          tag = T("tagMathChain");
-          guide = T("guideMathChain");
-          explain = T("expMathChain", { a: a, b: b, c: c, mid: a + b, ans: ans });
-        } else if (roll < 0.68) {
-          a = randInt(7, 15);
-          b = randInt(4, 9);
-          c = randInt(3, a + b - 2);
-          ans = a + b - c;
-          expr = a + " + " + b + " - " + c + " = ?";
-          tag = T("tagMathMix");
-          guide = T("guideMathMix");
-          explain = T("expMathMix", { a: a, b: b, c: c, mid: a + b, ans: ans });
-        } else if (Math.random() < 0.5) {
-          var t1 = randInt(1, 3), o1 = randInt(1, 5);
-          var t2 = randInt(1, 4 - t1), o2 = randInt(1, 9 - o1);
+        if (roll < 0.36) {
+          // 100以内两位数进位加
+          var t1 = randInt(1, 5), o1 = randInt(4, 9);
+          var t2 = randInt(1, 7 - t1), o2 = randInt(10 - o1, 9);
           a = t1 * 10 + o1;
           b = t2 * 10 + o2;
           ans = a + b;
           expr = a + " + " + b + " = ?";
           tag = T("tagMathTwoAdd");
           guide = T("guideMathTwoAdd");
-          explain = T("expMathTwoAdd", { t1: t1 * 10, t2: t2 * 10, ts: (t1 + t2) * 10, o1: o1, o2: o2, os: o1 + o2, ans: ans });
-        } else {
-          var dt1 = randInt(2, 5), do1 = randInt(4, 9);
-          var dt2 = randInt(1, dt1 - 1), do2 = randInt(1, do1 - 1);
+          explain = a + " + " + b + " = " + ans;
+        } else if (roll < 0.72) {
+          // 100以内两位数退位减
+          var dt1 = randInt(4, 9), do1 = randInt(0, 7);
+          var dt2 = randInt(1, dt1 - 2), do2 = randInt(do1 + 1, 9);
           a = dt1 * 10 + do1;
           b = dt2 * 10 + do2;
           ans = a - b;
           expr = a + " - " + b + " = ?";
           tag = T("tagMathTwoSub");
           guide = T("guideMathTwoSub");
-          explain = T("expMathTwoSub", { t1: dt1 * 10, t2: dt2 * 10, ts: (dt1 - dt2) * 10, o1: do1, o2: do2, os: do1 - do2, ans: ans });
+          explain = a + " - " + b + " = " + ans;
+        } else {
+          // 乘法口诀启蒙 (2~7)
+          a = randInt(2, 7);
+          b = randInt(3, 9);
+          ans = a * b;
+          expr = a + " × " + b + " = ?";
+          tag = T("tagMathMul");
+          guide = T("guideMathMul");
+          explain = a + " × " + b + " = " + ans;
+        }
+      } else {
+        // 3 星硬核：9x9 乘除法填空 + 乘加乘减两步混合 + 100以内三数混合
+        if (roll < 0.30) {
+          a = randInt(4, 9);
+          b = randInt(4, 9);
+          c = a * b;
+          if (Math.random() < 0.55) {
+            ans = b;
+            expr = a + " × ( ? ) = " + c;
+            tag = T("tagMathMulFill");
+            guide = T("guideMathMulFill");
+            explain = a + " × " + b + " = " + c;
+          } else {
+            ans = c;
+            expr = a + " × " + b + " = ?";
+            tag = T("tagMathMul");
+            guide = T("guideMathMul");
+            explain = a + " × " + b + " = " + c;
+          }
+        } else if (roll < 0.58) {
+          b = randInt(3, 9);
+          ans = randInt(3, 9);
+          a = b * ans;
+          if (Math.random() < 0.45) {
+            expr = a + " ÷ ( ? ) = " + b;
+            tag = T("tagMathDiv");
+            guide = T("guideMathDivFill");
+            explain = a + " ÷ " + ans + " = " + b;
+          } else {
+            expr = a + " ÷ " + b + " = ?";
+            tag = T("tagMathDiv");
+            guide = T("guideMathDiv");
+            explain = a + " ÷ " + b + " = " + ans;
+          }
+        } else if (roll < 0.85) {
+          // 乘加 / 乘减两步混合运算（先乘后加减）
+          a = randInt(3, 9);
+          b = randInt(3, 9);
+          var prod = a * b;
+          if (Math.random() < 0.5) {
+            c = randInt(8, 35);
+            ans = prod + c;
+            expr = a + " × " + b + " + " + c + " = ?";
+            tag = T("tagMathMulMix");
+            guide = T("guideMathMulMix");
+            explain = a + "×" + b + "=" + prod + ", +" + c + " = " + ans;
+          } else {
+            c = prod + randInt(9, 42);
+            ans = c - prod;
+            expr = c + " - " + a + " × " + b + " = ?";
+            tag = T("tagMathMulMix");
+            guide = T("guideMathMulMix");
+            explain = a + "×" + b + "=" + prod + ", " + c + "-" + prod + " = " + ans;
+          }
+        } else {
+          // 三数进退位加减混合
+          a = randInt(25, 58);
+          b = randInt(16, 39);
+          c = randInt(14, a + b - 12);
+          ans = a + b - c;
+          expr = a + " + " + b + " - " + c + " = ?";
+          tag = T("tagMathMix");
+          guide = T("guideMathMix");
+          explain = a + "+" + b + "=" + (a + b) + ", -" + c + " = " + ans;
         }
       }
     } while (usedExprSet[expr] && tries < 20);
 
     usedExprSet[expr] = true;
-    var maxCap = difficulty === 1 ? 15 : (difficulty === 2 ? 25 : 65);
+    var maxCap = difficulty === 1 ? 25 : (difficulty === 2 ? 105 : 120);
     return {
       uid: "math_" + expr.replace(/\s+/g, ""),
       baseId: "math_d" + difficulty,
@@ -545,8 +609,8 @@ window.MeowQuestions = (function () {
       illus: null,
       hintSub: "",
       answer: String(ans),
-      options: buildMathDistractors(ans, maxCap),
-      optStyle: "pinyin",
+      options: customOpts || buildMathDistractors(ans, maxCap),
+      optStyle: optStyle,
       explain: explain
     };
   }
@@ -573,12 +637,20 @@ window.MeowQuestions = (function () {
     for (i = 0; i < wrongIds.length; i++) wrongSet[wrongIds[i]] = true;
     for (i = 0; i < recentIds.length; i++) recentSet[recentIds[i]] = true;
 
-    function filterByLevel(list, maxLv) {
-      var out = [];
+    // 严格星级过滤：选 2 星优先 2 星题，选 3 星优先 3 星高难题（杜绝高星混大量简单宝宝题）
+    function filterByLevel(list, targetLv) {
+      var exact = [];
+      var fallback = [];
       for (var k = 0; k < list.length; k++) {
-        if ((list[k].level || 1) <= maxLv) out.push(list[k]);
+        var lv = list[k].level || 1;
+        if (lv === targetLv) exact.push(list[k]);
+        else if (targetLv === 3 && lv >= 2) fallback.push(list[k]);
+        else if (targetLv === 2 && lv >= 2) fallback.push(list[k]);
+        else if (targetLv === 1 && lv <= 2) fallback.push(list[k]);
       }
-      return out.length > 0 ? out : list;
+      if (exact.length >= 6) return exact;
+      if (exact.length + fallback.length >= 6) return exact.concat(fallback);
+      return list;
     }
 
     // 错题复习

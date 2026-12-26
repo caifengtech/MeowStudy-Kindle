@@ -561,6 +561,149 @@ window.MeowArt = (function () {
       p.push('<ellipse cx="68" cy="48" rx="10" ry="8" transform="rotate(20 68 48)" fill="#EAEAEA" stroke="#000" stroke-width="2.6"/>');
       p.push('<ellipse cx="92" cy="48" rx="10" ry="8" transform="rotate(-20 92 48)" fill="#EAEAEA" stroke="#000" stroke-width="2.6"/>');
       p.push('<circle cx="80" cy="38" r="7" fill="#000"/>');
+    } else if (flowerId === "peony") {
+      // 牡丹：层层饱满富贵花冠
+      for (a = 0; a < 8; a++) {
+        rad = (a * 45) * Math.PI / 180;
+        p.push('<circle cx="' + Math.round(80 + Math.cos(rad) * 16) + '" cy="' + Math.round(36 + Math.sin(rad) * 14) + '" r="10" fill="#FFF" stroke="#000" stroke-width="2.5"/>');
+      }
+      p.push('<circle cx="80" cy="36" r="14" fill="#EAEAEA" stroke="#000" stroke-width="2.8"/>');
+      p.push('<path d="M72,36 Q80,26 88,36 Q80,46 72,36 Z" fill="#FFF" stroke="#000" stroke-width="2.4"/>');
+    } else if (flowerId === "plum") {
+      // 梅花：五圆瓣+花蕊点
+      for (a = 0; a < 5; a++) {
+        rad = (a * 72 - 90) * Math.PI / 180;
+        p.push('<circle cx="' + Math.round(80 + Math.cos(rad) * 14) + '" cy="' + Math.round(36 + Math.sin(rad) * 14) + '" r="10" fill="#FFF" stroke="#000" stroke-width="3"/>');
+      }
+      p.push('<circle cx="80" cy="36" r="6" fill="#000"/>');
+    } else if (flowerId === "daffodil") {
+      // 水仙：六尖瓣+中间喇叭杯
+      for (a = 0; a < 6; a++) {
+        p.push('<ellipse cx="80" cy="18" rx="6" ry="13" transform="rotate(' + (a * 60) + ' 80 36)" fill="#FFF" stroke="#000" stroke-width="2.6"/>');
+      }
+      p.push('<circle cx="80" cy="36" r="11" fill="#EAEAEA" stroke="#000" stroke-width="3.2"/>');
+      p.push('<circle cx="80" cy="36" r="4" fill="#000"/>');
+    } else if (flowerId === "dandelion") {
+      // 蒲公英：放射毛绒圆球
+      p.push('<circle cx="80" cy="36" r="22" fill="#FFF" stroke="#000" stroke-width="2.5" stroke-dasharray="4,3"/>');
+      for (a = 0; a < 12; a++) {
+        rad = (a * 30) * Math.PI / 180;
+        p.push('<line x1="80" y1="36" x2="' + Math.round(80 + Math.cos(rad) * 20) + '" y2="' + Math.round(36 + Math.sin(rad) * 20) + '" stroke="#000" stroke-width="1.8"/>');
+      }
+      p.push('<circle cx="80" cy="36" r="6" fill="#000"/>');
+    } else if (flowerId === "clover") {
+      // 幸运四叶草：4 颗爱心叶
+      for (a = 0; a < 4; a++) {
+        p.push('<g transform="rotate(' + (a * 90 + 45) + ' 80 38)"><path d="M80,38 C70,28 68,14 76,12 C79,11 80,15 80,17 C80,15 81,11 84,12 C92,14 90,28 80,38 Z" fill="#FFF" stroke="#000" stroke-width="2.8"/></g>');
+      }
+      p.push('<circle cx="80" cy="38" r="4" fill="#000"/>');
+    } else if (flowerId === "cactus") {
+      // 仙人掌开花：圆刺球+头顶小花
+      p.push('<ellipse cx="80" cy="60" rx="22" ry="30" fill="#EAEAEA" stroke="#000" stroke-width="3.5"/>');
+      p.push('<line x1="80" y1="30" x2="80" y2="90" stroke="#000" stroke-width="2"/>');
+      p.push('<path d="M68,36 Q66,60 68,84 M92,36 Q94,60 92,84" fill="none" stroke="#000" stroke-width="2"/>');
+      p.push('<polygon points="80,14 86,24 96,24 88,32 72,32 64,24 74,24" fill="#FFF" stroke="#000" stroke-width="2.8"/>');
+    } else if (flowerId === "gardenia") {
+      // 栀子花：旋涡宽瓣
+      for (a = 0; a < 6; a++) {
+        p.push('<path d="M80,36 Q92,14 102,26 Q98,42 80,36 Z" transform="rotate(' + (a * 60) + ' 80 36)" fill="#FFF" stroke="#000" stroke-width="2.6"/>');
+      }
+      p.push('<circle cx="80" cy="36" r="5" fill="#000"/>');
+    } else if (flowerId === "jasmine") {
+      // 茉莉花：双层素雅小星花
+      p.push('<polygon points="80,12 86,30 104,36 86,42 80,60 74,42 56,36 74,30" fill="#FFF" stroke="#000" stroke-width="3"/>');
+      p.push('<polygon points="62,18 76,30 98,18 86,36 98,54 76,42 62,54 74,36" fill="none" stroke="#000" stroke-width="2.2"/>');
+      p.push('<circle cx="80" cy="36" r="5" fill="#000"/>');
+    } else if (flowerId === "bluebell") {
+      // 蓝风铃：弯枝三朵钟形风铃
+      p.push('<path d="M80,56 Q78,24 100,20" fill="none" stroke="#000" stroke-width="3.5"/>');
+      var bPts = [[64,34],[82,28],[98,32]];
+      for (a = 0; a < bPts.length; a++) {
+        p.push('<path d="M' + (bPts[a][0] - 8) + ',' + bPts[a][1] + ' Q' + bPts[a][0] + ',' + (bPts[a][1] - 12) + ' ' + (bPts[a][0] + 8) + ',' + bPts[a][1] + ' L' + (bPts[a][0] + 10) + ',' + (bPts[a][1] + 14) + ' L' + (bPts[a][0] - 10) + ',' + (bPts[a][1] + 14) + ' Z" fill="#EAEAEA" stroke="#000" stroke-width="2.6"/>');
+      }
+    } else if (flowerId === "forgetmenot") {
+      // 勿忘我：三朵小巧五瓣花簇
+      var fPts = [[64,36],[96,36],[80,22]];
+      for (a = 0; a < fPts.length; a++) {
+        p.push('<circle cx="' + fPts[a][0] + '" cy="' + fPts[a][1] + '" r="11" fill="#FFF" stroke="#000" stroke-width="2.8"/>');
+        p.push('<circle cx="' + fPts[a][0] + '" cy="' + fPts[a][1] + '" r="4" fill="#000"/>');
+      }
+    } else if (flowerId === "poppy") {
+      // 虞美人：四大宽圆皱瓣+深黑花心
+      p.push('<circle cx="68" cy="28" r="14" fill="#FFF" stroke="#000" stroke-width="3"/>');
+      p.push('<circle cx="92" cy="28" r="14" fill="#FFF" stroke="#000" stroke-width="3"/>');
+      p.push('<circle cx="68" cy="44" r="14" fill="#FFF" stroke="#000" stroke-width="3"/>');
+      p.push('<circle cx="92" cy="44" r="14" fill="#FFF" stroke="#000" stroke-width="3"/>');
+      p.push('<circle cx="80" cy="36" r="10" fill="#000"/>');
+      p.push('<circle cx="80" cy="36" r="3" fill="#FFF"/>');
+    } else if (flowerId === "waterlily") {
+      // 睡莲：圆浮叶+多层尖瓣
+      p.push('<ellipse cx="80" cy="54" rx="28" ry="8" fill="#EAEAEA" stroke="#000" stroke-width="3"/>');
+      p.push('<polygon points="80,14 90,48 70,48" fill="#FFF" stroke="#000" stroke-width="2.8"/>');
+      p.push('<polygon points="58,26 78,48 64,52" fill="#FFF" stroke="#000" stroke-width="2.8"/>');
+      p.push('<polygon points="102,26 96,52 82,48" fill="#FFF" stroke="#000" stroke-width="2.8"/>');
+    } else if (flowerId === "callalily") {
+      // 马蹄莲：优雅卷筒高脚漏斗+长蕊
+      p.push('<path d="M80,58 C60,52 56,24 80,14 C104,24 100,52 80,58 Z" fill="#FFF" stroke="#000" stroke-width="3.5"/>');
+      p.push('<path d="M68,36 Q80,48 92,36" fill="none" stroke="#000" stroke-width="2.8"/>');
+      p.push('<line x1="80" y1="42" x2="80" y2="20" stroke="#000" stroke-width="5" stroke-linecap="round"/>');
+    } else if (flowerId === "wisteria") {
+      // 紫藤花：垂瀑花串
+      p.push('<path d="M60,18 Q80,10 100,18" fill="none" stroke="#000" stroke-width="4"/>');
+      var wCols = [66, 80, 94];
+      for (a = 0; a < wCols.length; a++) {
+        var wx = wCols[a];
+        p.push('<circle cx="' + wx + '" cy="26" r="6" fill="#FFF" stroke="#000" stroke-width="2.4"/>');
+        p.push('<circle cx="' + wx + '" cy="36" r="5" fill="#EAEAEA" stroke="#000" stroke-width="2.4"/>');
+        p.push('<circle cx="' + wx + '" cy="45" r="4" fill="#FFF" stroke="#000" stroke-width="2.2"/>');
+      }
+    } else if (flowerId === "violet") {
+      // 紫罗兰：上二下三不对称灵动瓣
+      p.push('<ellipse cx="70" cy="24" rx="11" ry="10" fill="#EAEAEA" stroke="#000" stroke-width="2.8"/>');
+      p.push('<ellipse cx="90" cy="24" rx="11" ry="10" fill="#EAEAEA" stroke="#000" stroke-width="2.8"/>');
+      p.push('<ellipse cx="64" cy="40" rx="10" ry="8" fill="#FFF" stroke="#000" stroke-width="2.8"/>');
+      p.push('<ellipse cx="96" cy="40" rx="10" ry="8" fill="#FFF" stroke="#000" stroke-width="2.8"/>');
+      p.push('<ellipse cx="80" cy="48" rx="12" ry="10" fill="#FFF" stroke="#000" stroke-width="3"/>');
+      p.push('<circle cx="80" cy="36" r="4" fill="#000"/>');
+    } else if (flowerId === "cornflower") {
+      // 矢车菊：锯齿放射花头
+      for (a = 0; a < 8; a++) {
+        p.push('<polygon points="80,36 74,14 80,18 86,14" transform="rotate(' + (a * 45) + ' 80 36)" fill="#FFF" stroke="#000" stroke-width="2.2"/>');
+      }
+      p.push('<circle cx="80" cy="36" r="8" fill="#000"/>');
+    } else if (flowerId === "chrysanthemum") {
+      // 菊花：16 条细长多层花瓣
+      for (a = 0; a < 16; a++) {
+        p.push('<ellipse cx="80" cy="18" rx="3.2" ry="12" transform="rotate(' + (a * 22.5) + ' 80 36)" fill="#FFF" stroke="#000" stroke-width="1.8"/>');
+      }
+      p.push('<circle cx="80" cy="36" r="7" fill="#000"/>');
+    } else if (flowerId === "peachblossom") {
+      // 桃花：5 枚尖桃瓣+双点蕊
+      for (a = 0; a < 5; a++) {
+        p.push('<path d="M80,36 C71,26 73,14 80,11 C87,14 89,26 80,36 Z" transform="rotate(' + (a * 72) + ' 80 36)" fill="#FFF" stroke="#000" stroke-width="2.8"/>');
+      }
+      p.push('<circle cx="80" cy="36" r="6" fill="#EAEAEA" stroke="#000" stroke-width="2.5"/>');
+    } else if (flowerId === "pearblossom") {
+      // 梨花：5 枚圆润白瓣+放射黑须
+      for (a = 0; a < 5; a++) {
+        rad = (a * 72 - 90) * Math.PI / 180;
+        p.push('<circle cx="' + Math.round(80 + Math.cos(rad) * 15) + '" cy="' + Math.round(36 + Math.sin(rad) * 15) + '" r="9" fill="#FFF" stroke="#000" stroke-width="2.8"/>');
+      }
+      for (a = 0; a < 6; a++) {
+        rad = (a * 60) * Math.PI / 180;
+        p.push('<circle cx="' + Math.round(80 + Math.cos(rad) * 6) + '" cy="' + Math.round(36 + Math.sin(rad) * 6) + '" r="1.8" fill="#000"/>');
+      }
+    } else if (flowerId === "portulaca") {
+      // 太阳花：重瓣波浪圆盘
+      p.push('<circle cx="80" cy="36" r="22" fill="#FFF" stroke="#000" stroke-width="3.2"/>');
+      p.push('<circle cx="80" cy="36" r="14" fill="#EAEAEA" stroke="#000" stroke-width="2.6" stroke-dasharray="5,3"/>');
+      p.push('<circle cx="80" cy="36" r="7" fill="#000"/>');
+    } else if (flowerId === "starflower") {
+      // 传说星辰皇冠花：八芒星辉 + 冠顶珍珠
+      p.push('<polygon points="80,8 86,28 106,36 86,44 80,64 74,44 54,36 74,28" fill="#FFF" stroke="#000" stroke-width="3.2"/>');
+      p.push('<polygon points="62,18 80,26 98,18 90,36 98,54 80,46 62,54 70,36" fill="#EAEAEA" stroke="#000" stroke-width="2.5"/>');
+      p.push('<circle cx="80" cy="36" r="7" fill="#000"/>');
+      p.push('<circle cx="80" cy="8" r="3.5" fill="#000"/>');
     } else {
       // rose 玫瑰
       p.push('<circle cx="80" cy="38" r="22" fill="#FFF" stroke="#000" stroke-width="3.5"/>');
@@ -569,44 +712,65 @@ window.MeowArt = (function () {
     return p.join('');
   }
 
-  // 魔法花园植物 4 阶段 SVG（0:种子, 1:嫩芽, 2:花苞, 3:盛开）
-  function renderFlowerSVG(flowerId, stage) {
+  // 魔法花园植物 SVG（兼容 4/6/8 需水量，映射到 4 阶段视觉形态）
+  function renderFlowerSVG(flowerId, water, needWater) {
+    var maxW = needWater || 3;
+    var visStage = 0;
+    if (water >= maxW) visStage = 3;
+    else if (water <= 0) visStage = 0;
+    else if (water / maxW < 0.5) visStage = 1;
+    else visStage = 2;
+
     var parts = ['<svg viewBox="0 0 160 150" xmlns="http://www.w3.org/2000/svg">'];
-    parts.push(getFlowerPotAndStem(stage));
-    if (stage >= 3) {
+    parts.push(getFlowerPotAndStem(visStage));
+    if (visStage >= 3) {
       parts.push(getFlowerBloomPaths(flowerId));
     }
     parts.push('</svg>');
     return parts.join('');
   }
 
-  // 圆盘指针钟表 SVG（用于整点与半点认时间）
+  // 60 格高精度刻度圆盘钟表 SVG（支持整点、5分、1分精读与时针真实联动）
   function renderClockSVG(hour, minute) {
-    var parts = ['<svg viewBox="0 0 180 180" style="width:230px;height:230px;" xmlns="http://www.w3.org/2000/svg">'];
-    parts.push('<circle cx="90" cy="90" r="78" fill="#FFF" stroke="#000" stroke-width="5"/>');
-    parts.push('<circle cx="90" cy="90" r="70" fill="none" stroke="#000" stroke-width="1.5" stroke-dasharray="2,4"/>');
+    var parts = ['<svg viewBox="0 0 220 220" style="width:256px;height:256px;" xmlns="http://www.w3.org/2000/svg">'];
+    parts.push('<circle cx="110" cy="110" r="98" fill="#FFF" stroke="#000" stroke-width="5.5"/>');
 
-    for (var n = 1; n <= 12; n++) {
-      var ang = (n * 30 - 90) * Math.PI / 180;
-      var tx = Math.round(90 + Math.cos(ang) * 55);
-      var ty = Math.round(96 + Math.sin(ang) * 55);
-      parts.push('<text x="' + tx + '" y="' + ty + '" text-anchor="middle" font-size="16" font-weight="bold" fill="#000">' + n + '</text>');
+    // 60 条精确分钟刻度线（每 5 分钟加粗加长）
+    for (var m = 0; m < 60; m++) {
+      var mAng = (m * 6 - 90) * Math.PI / 180;
+      var isFive = (m % 5 === 0);
+      var rOut = 92;
+      var rIn = isFive ? 80 : 85;
+      var x1 = (110 + Math.cos(mAng) * rIn).toFixed(1);
+      var y1 = (110 + Math.sin(mAng) * rIn).toFixed(1);
+      var x2 = (110 + Math.cos(mAng) * rOut).toFixed(1);
+      var y2 = (110 + Math.sin(mAng) * rOut).toFixed(1);
+      parts.push('<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="#000" stroke-width="' + (isFive ? '3.5' : '1.5') + '"/>');
     }
 
-    // 分针（长）
-    var minAng = (minute * 6 - 90) * Math.PI / 180;
-    var mx = Math.round(90 + Math.cos(minAng) * 46);
-    var my = Math.round(90 + Math.sin(minAng) * 46);
-    parts.push('<line x1="90" y1="90" x2="' + mx + '" y2="' + my + '" stroke="#000" stroke-width="4" stroke-linecap="round"/>');
+    // 1..12 大字小时数字
+    for (var n = 1; n <= 12; n++) {
+      var ang = (n * 30 - 90) * Math.PI / 180;
+      var tx = Math.round(110 + Math.cos(ang) * 65);
+      var ty = Math.round(117 + Math.sin(ang) * 65);
+      parts.push('<text x="' + tx + '" y="' + ty + '" text-anchor="middle" font-size="20" font-weight="bold" fill="#000">' + n + '</text>');
+    }
 
-    // 时针（短粗）
+    // 分针（细长，直指 60 格精确刻度）
+    var minAng = (minute * 6 - 90) * Math.PI / 180;
+    var mx = (110 + Math.cos(minAng) * 76).toFixed(1);
+    var my = (110 + Math.sin(minAng) * 76).toFixed(1);
+    parts.push('<line x1="110" y1="110" x2="' + mx + '" y2="' + my + '" stroke="#000" stroke-width="4" stroke-linecap="round"/>');
+
+    // 时针（短粗，随分钟严格连续偏转）
     var hrVal = (hour % 12) + (minute / 60);
     var hrAng = (hrVal * 30 - 90) * Math.PI / 180;
-    var hx = Math.round(90 + Math.cos(hrAng) * 32);
-    var hy = Math.round(90 + Math.sin(hrAng) * 32);
-    parts.push('<line x1="90" y1="90" x2="' + hx + '" y2="' + hy + '" stroke="#000" stroke-width="7" stroke-linecap="round"/>');
+    var hx = (110 + Math.cos(hrAng) * 44).toFixed(1);
+    var hy = (110 + Math.sin(hrAng) * 44).toFixed(1);
+    parts.push('<line x1="110" y1="110" x2="' + hx + '" y2="' + hy + '" stroke="#000" stroke-width="8" stroke-linecap="round"/>');
 
-    parts.push('<circle cx="90" cy="90" r="5" fill="#000"/>');
+    parts.push('<circle cx="110" cy="110" r="6.5" fill="#000"/>');
+    parts.push('<circle cx="110" cy="110" r="2.2" fill="#FFF"/>');
     parts.push('</svg>');
     return parts.join('');
   }

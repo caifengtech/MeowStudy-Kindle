@@ -272,13 +272,14 @@
         </div>
       </div>
 
-      <!-- 子页 C：猫咪甜品屋 -->
+      <!-- 子页 C：猫咪甜品屋（5题一轮） -->
       <div id="sub-play-cafe" class="hidden">
         <div class="card card-tight">
           <table class="quiz-header-table">
             <tr>
               <td><span id="ui-cafe-title" class="paw-progress">猫咪甜品屋</span></td>
               <td style="text-align: right;">
+                <span id="ui-cafe-paws" class="quiz-streak-text">(1/5)</span>
                 <button class="btn btn-sm" onclick="MeowApp.exitPlaySub()" id="btn-cafe-exit">退出</button>
               </td>
             </tr>
@@ -332,13 +333,14 @@
         </div>
       </div>
 
-      <!-- 子页 E：穿珠子找规律 -->
+      <!-- 子页 E：穿珠子找规律（5题一轮） -->
       <div id="sub-play-pattern" class="hidden">
         <div class="card card-tight">
           <table class="quiz-header-table">
             <tr>
               <td><span id="ui-pat-title" class="paw-progress">珍珠找规律</span></td>
               <td style="text-align: right;">
+                <span id="ui-pat-paws" class="quiz-streak-text">(1/5)</span>
                 <button class="btn btn-sm" onclick="MeowApp.exitPlaySub()" id="btn-pat-exit">退出</button>
               </td>
             </tr>
@@ -362,13 +364,14 @@
         </div>
       </div>
 
-      <!-- 子页 F：滴答小闹钟 -->
+      <!-- 子页 F：滴答小闹钟（5题一轮 · 60格高精度刻度） -->
       <div id="sub-play-clock" class="hidden">
         <div class="card card-tight">
           <table class="quiz-header-table">
             <tr>
               <td><span id="ui-clk-title" class="paw-progress">滴答小闹钟</span></td>
               <td style="text-align: right;">
+                <span id="ui-clk-paws" class="quiz-streak-text">(1/5)</span>
                 <button class="btn btn-sm" onclick="MeowApp.exitPlaySub()" id="btn-clk-exit">退出</button>
               </td>
             </tr>
@@ -395,54 +398,55 @@
       </div>
     </div>
 
-    <!-- ==================== 视图 3：小花园（15 种花 · 零滚屏翻页） ==================== -->
+    <!-- ==================== 视图 3：小花园（36 种花 · 稀有度分层 · 零滚屏翻页） ==================== -->
     <div id="view-garden" class="hidden">
       <table class="subtab-table">
         <tr>
           <td style="width: 50%;"><button id="garden-tab-plant" class="btn diff-btn" onclick="MeowApp.setGardenSub('plant')">种花浇水</button></td>
-          <td style="width: 50%;"><button id="garden-tab-album" class="btn diff-btn" onclick="MeowApp.setGardenSub('album')">15花图鉴</button></td>
+          <td style="width: 50%;"><button id="garden-tab-album" class="btn diff-btn" onclick="MeowApp.setGardenSub('album')">36花图鉴</button></td>
         </tr>
       </table>
 
-      <!-- 子页 A：种花浇水（左右翻选 15 种花） -->
+      <!-- 子页 A：种花浇水（左右翻选 36 种花） -->
       <div id="sub-garden-plant">
         <div class="card garden-card">
           <table class="top-table">
             <tr>
-              <td id="ui-garden-seed-pos" class="garden-flower-name">粉色玫瑰 (1/15)</td>
-              <td id="ui-garden-water" class="garden-water-num" style="text-align: right;">魔法水滴：3 滴</td>
+              <td id="ui-garden-seed-pos" class="garden-flower-name">粉色玫瑰 (1/36)</td>
+              <td id="ui-garden-water" class="garden-water-num" style="text-align: right;">魔法水滴：1 滴</td>
             </tr>
           </table>
+          <div style="margin-top: 6px;"><span id="ui-garden-rarity" class="rarity-pill">★ 普通 · 需4滴</span></div>
 
           <div id="ui-garden-pot" class="garden-pot-box"></div>
           <div id="ui-garden-stage-text" class="garden-stage-text"></div>
 
-          <div style="margin-top: 14px;">
+          <div style="margin-top: 12px;">
             <button id="btn-garden-water" class="btn btn-primary btn-full home-big-btn" onclick="MeowApp.waterGarden()">浇 1 滴水</button>
           </div>
-          <div id="ui-garden-place-wrap" class="hidden" style="margin-top: 12px;">
+          <div id="ui-garden-place-wrap" class="hidden" style="margin-top: 10px;">
             <button id="btn-garden-place" class="btn btn-full" onclick="MeowApp.placeCurrentFlower()">摆进小猫窝</button>
           </div>
 
-          <!-- 左右切换 15 种花种（零滚动） -->
-          <table class="pager-table" style="margin-top: 16px;">
+          <!-- 左右切换 36 种花种（零滚动） -->
+          <table class="pager-table" style="margin-top: 14px;">
             <tr>
               <td><button id="btn-seed-prev" class="btn pager-btn" onclick="MeowApp.stepSeed(-1)">◀ 上一朵</button></td>
-              <td id="ui-seed-page" class="pager-info">1 / 15</td>
+              <td id="ui-seed-page" class="pager-info">1 / 36</td>
               <td><button id="btn-seed-next" class="btn pager-btn" onclick="MeowApp.stepSeed(1)">下一朵 ▶</button></td>
             </tr>
           </table>
         </div>
       </div>
 
-      <!-- 子页 B：15 花图鉴（每页 6 朵 · 点按翻页） -->
+      <!-- 子页 B：36 花图鉴（每页 6 朵 · 共 6 页点按翻页） -->
       <div id="sub-garden-album" class="hidden">
         <div class="card card-tight">
           <div id="ui-garden-album"></div>
           <table class="pager-table" style="margin-top: 12px;">
             <tr>
               <td><button id="btn-galbum-prev" class="btn pager-btn" onclick="MeowApp.turnPage('gardenAlbum', -1)">◀ 上一页</button></td>
-              <td id="ui-galbum-page" class="pager-info">1 / 3</td>
+              <td id="ui-galbum-page" class="pager-info">1 / 6</td>
               <td><button id="btn-galbum-next" class="btn pager-btn" onclick="MeowApp.turnPage('gardenAlbum', 1)">下一页 ▶</button></td>
             </tr>
           </table>
@@ -645,6 +649,8 @@
   <script src="./packs/mandarin_for_en.js"></script>
   <script src="./packs/zh_poetry_kids.js"></script>
   <script src="./packs/kids_life_science.js"></script>
+  <script src="./packs/zh_idioms_riddles.js"></script>
+  <script src="./packs/kids_logic_brain.js"></script>
   <script src="./packs/custom_pack_sample.js"></script>
   <script src="./packs/user_custom.js"></script>
   <script src="./minigames.js"></script>
